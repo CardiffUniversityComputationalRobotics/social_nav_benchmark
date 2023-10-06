@@ -12,7 +12,7 @@ find_package(catkin REQUIRED COMPONENTS
   actionlib_msgs
   nav_msgs
   pedsim_gazebo_plugin
-  pedsim_ros
+  pedsim_msgs
   roscpp
   rospy
   sensor_msgs
