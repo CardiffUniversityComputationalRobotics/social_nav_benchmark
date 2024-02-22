@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<launch>
+
+    <arg name="version" default="hospital"/>
+
+    <arg name="gazebo_gui" default="false"/>
+    <arg name="rviz_gui" default="false" />
+
+
+    <arg name="x_pos" default="2" />
+    <arg name="y_pos" default="-1.44" />
+
+    <arg name="x_goal" default="2" />
+    <arg name="y_goal" default="-1.44" />
+
+    <include file="$(find pepper_social_nav_tests)/launch/robot_simulation_base.launch">
+        <arg name="online" default="true" />
+        <arg name="case_number" default="1" />
+        <arg name="version" default="$(arg version)"/>
+        <arg name="gazebo_gui" default="$(arg gazebo_gui)"/>
+        <arg name="x_pos" default="$(arg x_pos)"/>
+        <arg name="y_pos" default="$(arg y_pos)"/>
+    </include>
+
+    <include file="$(find pepper_social_nav_tests)/launch/esc_nav_stack_drive.launch" />
+
+    <node pkg="sfm_diff_drive" type="rmi_metrics.py" name="rmi_metric_publisher" />
+
+    <node pkg="sfm_diff_drive" type="sii_metrics.py" name="sii_metric_publisher" />
+
+    <include file="$(find cpu_monitor)/launch/cpu_monitor.launch" />
+
+    <node pkg="pepper_social_nav_tests" type="esc_nav_stack_requester.py" name="esc_nav_stack_requester">
+        <param name="x_goal" value="$(arg x_goal)" />
+        <param name="y_goal" value="$(arg y_goal)" />
+    </node>
+
+    <node pkg="pepper_social_nav_tests" type="collision_counter" name="collision_counter" />
+
+    <node pkg="pepper_social_nav_tests" type="nav_stack_metrics_recorder.py" name="metrics_recorder" output="screen">
+        <rosparam command="load" file="$(find pepper_social_nav_tests)/config/metrics_recording/esc_metrics.yaml" />
+    </node>
+
+
+    <arg name="bringup_package_path" value="$(find pepper_social_nav_tests)" />
+    <arg name="config" default="default" />
+    <arg name="output" default="screen" />
+    <arg name="respawn" default="false" />
+
+
+    <!-- RVIZ GUI -->
+
+    <group if="$(arg rviz_gui)">
+        <node respawn="$(arg respawn)" name="$(anon rviz)" pkg="rviz" type="rviz" args="-d $(arg bringup_package_path)/rviz/$(arg config).rviz" output="$(arg output)" />
+    </group>
+
+
+</launch>

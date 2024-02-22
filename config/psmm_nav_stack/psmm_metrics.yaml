@@ -1,0 +1,17 @@
+rmi_topic: "/rmi"
+sii_topic: "/sii"
+
+clock_topic: "/clock"
+
+cpu_topic: "/cpu_monitor/psmm_drive_node/cpu"
+
+result_topic: "/psmm_drive_node/result"
+goal_topic: "/psmm_drive_node/feedback"
+
+collision_counter_topic: "/collision_counter"
+
+csv_dir: "/home/sasm/ros/noetic/system/src/pepper_social_nav_tests/results/"
+solution_type: "psmm_planner"
+csv_name: "16_02_roman.csv"
+
+max_test_time: 500

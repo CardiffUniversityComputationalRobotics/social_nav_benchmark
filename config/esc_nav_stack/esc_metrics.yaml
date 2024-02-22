@@ -1,0 +1,19 @@
+rmi_topic: "/rmi"
+sii_topic: "/sii"
+
+clock_topic: "/clock"
+
+cpu_topic: "/cpu_monitor/esc_move_base_planner/cpu"
+
+result_topic: "/esc_goto_action/result"
+goal_topic: "/esc_goto_action/goal"
+
+collision_counter_topic: "/collision_counter"
+
+num_nodes_topic: "/esc_move_base_planner/esc_num_nodes"
+
+csv_dir: "/home/sasm/ros/noetic/system/src/pepper_social_nav_tests/results/"
+solution_type: "esc_planner"
+csv_name: "09_02_roman.csv"
+
+max_test_time: 500

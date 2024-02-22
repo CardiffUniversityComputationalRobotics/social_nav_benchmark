@@ -1,0 +1,30 @@
+grid_map_topic: /smf_move_base_mapper/social_grid_map
+
+grid_map_visualizations:
+  - name: comfort
+    type: occupancy_grid
+    params:
+      layer: comfort
+      data_min: 0
+      data_max: 100
+
+  - name: full
+    type: occupancy_grid
+    params:
+      layer: full
+      data_min: 0
+      data_max: 100
+
+  - name: obstacles
+    type: occupancy_grid
+    params:
+      layer: obstacles
+      data_min: 0
+      data_max: 100
+
+  - name: social_heatmap
+    type: occupancy_grid
+    params:
+      layer: social_heatmap
+      data_min: 0
+      data_max: 100

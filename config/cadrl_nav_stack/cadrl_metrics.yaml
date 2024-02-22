@@ -1,0 +1,17 @@
+rmi_topic: "/rmi"
+sii_topic: "/sii"
+
+clock_topic: "/clock"
+
+cpu_topic: "/cpu_monitor/cadrl_node/cpu"
+
+result_topic: "/cadrl_result"
+goal_topic: "/subgoal"
+
+collision_counter_topic: "/collision_counter"
+
+csv_dir: "/home/sasm/ros/noetic/system/src/pepper_social_nav_tests/results/"
+solution_type: "cadrl_planner"
+csv_name: "14_02_roman.csv"
+
+max_test_time: 500

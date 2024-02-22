@@ -1,0 +1,15 @@
+<launch>
+
+    <arg name="robot_speed" default="0.34" />
+
+    <node pkg="cadrl_ros" type="cadrl_node_3d.py" name="cadrl_node" output="screen">
+        <rosparam command="load" file="$(find pepper_social_nav_tests)/config/cadrl_nav_stack/cadrl_params.yaml" />
+    </node>
+
+    <!-- pedsim agent state to cluster msg converter -->
+    <node pkg="cadrl_ros" type="ped_to_ford.py" name="ped_to_ford" output="screen">
+        <!-- <arg name="task_mode" value="scenario" /> -->
+    </node>
+
+
+</launch>
