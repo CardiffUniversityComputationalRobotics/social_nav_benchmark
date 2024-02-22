@@ -47,6 +47,9 @@
   <depend>pedsim_ros</depend>
   <depend>pedsim_gazebo_plugin</depend>
 
+  <depend>social_nav_sims</depend>
+  <depend>social_nav_metrics</depend>
+
 
   <!-- The export tag contains other, unspecified, tags -->
   <export>
