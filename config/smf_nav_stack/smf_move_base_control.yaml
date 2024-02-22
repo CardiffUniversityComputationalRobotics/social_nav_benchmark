@@ -1,9 +1,10 @@
 # Control parameters
-max_vel: 0.34
+max_vel: 0.3
 min_vel: 0.05
-max_turn_rate: 0.7
+max_turn_rate: 0.6
+min_turn_rate: 0.05
 controller_hz: 100.0
 # soon this will be changed to the local path solution
 control_path_topic: /smf_move_base_planner/smf_move_base_solution_path
-control_output_topic: /pepper/cmd_vel
-odometry_topic: /pepper/odom_groundtruth
+control_output_topic: /stretch_diff_drive_controller/cmd_vel
+odometry_topic: /ground_truth

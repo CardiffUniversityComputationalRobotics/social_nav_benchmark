@@ -3,8 +3,8 @@ resolution: 0.15
 map_frame: "map"
 fixed_frame: "odom"
 robot_frame: "base_footprint"
-offline_octomap_path: ""
-# offline_octomap_path: "/home/sasm/pepper_nav_ws/src/pepper_pipeline/map/offline_map_2.bt"
+# offline_octomap_path: ""
+offline_octomap_path: "/home/sasm/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
 visualize_free_space: True
 mapping_max_range: 5
 odometry_topic: "/ground_truth"
@@ -31,6 +31,6 @@ robot_distance_view_min: 4
 robot_angle_view: 3.1
 robot_velocity_threshold: 0.5
 
-social_heatmap_decay_factor: 40
+social_heatmap_decay_factor: 0.8
 
 social_comfort_amplitude: 30
