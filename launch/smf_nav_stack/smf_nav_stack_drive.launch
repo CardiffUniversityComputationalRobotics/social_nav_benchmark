@@ -3,21 +3,21 @@
 
     <!-- !MAPPER -->
     <node name="smf_move_base_mapper" pkg="smf_move_base_mapping" type="smf_move_base_mapper" required="true" output="screen">
-        <rosparam command="load" file="$(find pepper_social_nav_tests)/config/smf_nav_stack/smf_move_base_mapping.yaml" />
+        <rosparam command="load" file="$(find social_nav_benchmark)/config/smf_nav_stack/smf_move_base_mapping.yaml" />
     </node>
 
     <node pkg="grid_map_visualization" type="grid_map_visualization" name="grid_map_visualization" output="screen">
-        <rosparam command="load" file="$(find pepper_social_nav_tests)/config/grid_map_smf.yaml" />
+        <rosparam command="load" file="$(find social_nav_benchmark)/config/smf_nav_stack/grid_map_smf.yaml" />
     </node>
 
     <!-- !PLANNER -->
     <node name="smf_move_base_planner" pkg="smf_move_base_planning" type="smf_move_base_planner" required="true" output="screen">
-        <rosparam command="load" file="$(find pepper_social_nav_tests)/config/smf_nav_stack/smf_move_base_planning.yaml" />
+        <rosparam command="load" file="$(find social_nav_benchmark)/config/smf_nav_stack/smf_move_base_planning.yaml" />
     </node>
 
     <!-- !CONTROLLER -->
-    <node name="smf_move_base_controller" pkg="smf_move_base_control" type="base_controller.py" required="true">
-        <rosparam command="load" file="$(find pepper_social_nav_tests)/config/smf_nav_stack/smf_move_base_control.yaml" />
+    <node name="smf_move_base_controller" pkg="smf_move_base_control" type="base_controller.py" required="true" output="screen">
+        <rosparam command="load" file="$(find social_nav_benchmark)/config/smf_nav_stack/smf_move_base_control.yaml" />
     </node>
 
 </launch>

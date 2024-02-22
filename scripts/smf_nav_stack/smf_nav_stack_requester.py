@@ -56,7 +56,7 @@ if __name__ == "__main__":
         # Initializes a rospy node so that the SimpleActionClient can
         # publish and subscribe over ROS.
         rospy.init_node("smf_nav_stack_client_py")
-        rospy.wait_for_message("/pepper/camera/depth/points", PointCloud2)
+        rospy.wait_for_message("/camera/depth/color/points", PointCloud2)
         result = smf_nav_stack_client()
     except rospy.ROSInterruptException:
         print("program interrupted before completion")
