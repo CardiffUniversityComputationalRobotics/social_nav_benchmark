@@ -1,6 +1,6 @@
 # PUBLISHED TOPICS
 other_vels: "other_vels"
-cmd_vel_topic: "/pepper/cmd_vel"
+cmd_vel_topic: "/stretch_diff_drive_controller/cmd_vel"
 pose_marker: "pose_marker"
 path_marker: "path_marker"
 goal_path_marker: "goal_path_marker"
@@ -8,7 +8,7 @@ agent_marker: "other_agents_marker"
 agent_markers: "other_agents_markers"
 
 # SUBSCRIBED TOPICS
-odom_topic: "/pepper/odom_groundtruth"
+odom_topic: "/ground_truth"
 velocity: "velocity"
 safe_actions: "local_path_finder/safe_actions"
 planner_mode: "planner_fsm/mode"
