@@ -40,10 +40,11 @@ class cadrl_nav_stack_client:
         self.waypoints_pub = rospy.Publisher(
             "/cadrl_waypoints", MarkerArray, queue_size=5
         )
+        self.goal_av_pub = rospy.Publisher("/goal_available", Bool, queue_size=1)
 
         # ! SUBSCRIBER
         self.robot_odom_sub = rospy.Subscriber(
-            "/pepper/odom_groundtruth", Odometry, self.odom_callback, queue_size=5
+            "/ground_truth", Odometry, self.odom_callback, queue_size=5
         )
 
         if self.global_plan_topic != "":
@@ -95,7 +96,7 @@ class cadrl_nav_stack_client:
                 + (self.waypoints[-1][1] - self.robot_current_pos[1]) ** 2
             )
 
-            if len(self.waypoints) > 1 and distance_to_goal > 0.5:
+            if len(self.waypoints) > 1 and distance_to_goal > 1.5:
 
                 waypoints_marker = MarkerArray()
 
@@ -135,9 +136,10 @@ class cadrl_nav_stack_client:
                 self.goal.pose.position.x = self.waypoints[0][0]
                 self.goal.pose.position.y = self.waypoints[0][1]
 
+                self.goal_av_pub.publish(True)
                 self.subgoals_pub.publish(self.goal)
 
-            elif current_distance_dif <= 0.55:
+            elif distance_to_goal <= 1.5:
                 self.result_val = True
                 self.result_pub.publish(self.result_val)
 
@@ -153,7 +155,7 @@ if __name__ == "__main__":
         # Initializes a rospy node so that the SimpleActionClient can
         # publish and subscribe over ROS.
         rospy.init_node("cadrl_nav_stack_client_py")
-        rospy.wait_for_message("/pepper/camera/depth/points", PointCloud2)
+        rospy.wait_for_message("/camera/depth/color/points", PointCloud2)
         result = cadrl_nav_stack_client()
         result.run()
     except rospy.ROSInterruptException:
