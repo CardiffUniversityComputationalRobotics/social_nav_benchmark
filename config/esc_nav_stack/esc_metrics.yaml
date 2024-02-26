@@ -1,19 +1,28 @@
-rmi_topic: "/rmi"
-sii_topic: "/sii"
-
+# ! TOPICS
 clock_topic: "/clock"
-
 cpu_topic: "/cpu_monitor/esc_move_base_planner/cpu"
-
-result_topic: "/esc_goto_action/result"
-goal_topic: "/esc_goto_action/goal"
-
+goal_reached_topic: "/esc_move_base_planner/goal_reached"
+goal_topic: "/goal_available"
 collision_counter_topic: "/collision_counter"
+num_nodes_topic: "/esc_move_base_planner/esc_num_nodes" # only considered if the approach is sampling based
+agent_states_topic: "/pedsim_simulator/simulated_agents"
+odom_topic: "/ground_truth"
 
-num_nodes_topic: "/esc_move_base_planner/esc_num_nodes"
+# octomap service
+octomap_service: /octomap_binary
 
-csv_dir: "/home/sasm/ros/noetic/system/src/pepper_social_nav_tests/results/"
-solution_type: "esc_planner"
-csv_name: "09_02_roman.csv"
+#! robot and agents params
+robot_radius: 0.25
+robot_height: 1.0
+agent_radius: 0.35
+
+# ! measuring characteristics
+measure_rate: 0.5
+sim: True # whether the test is being done in simulation or real experiment
+
+#! saving files config
+csv_dir: "/home/sasm/ros/noetic/system/src/social_nav_benchmark/results"
+approach_name: "esc_planner"
+csv_name: "22_02_sam.csv"
 
 max_test_time: 500

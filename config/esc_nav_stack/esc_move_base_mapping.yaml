@@ -4,15 +4,18 @@ map_frame: "map"
 fixed_frame: "odom"
 robot_frame: "base_footprint"
 # offline_octomap_path: ""
-# offline_octomap_path: "/home/sasm/ros/noetic/system/src/pepper_social_nav_tests/maps/museum.bt"
+offline_octomap_path: "/home/sasm/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
 visualize_free_space: True
-mapping_max_range: 8
-odometry_topic: "/pepper/odom_groundtruth"
+mapping_max_range: 5
+odometry_topic: "/ground_truth"
+
+min_z_pc: 0.15
+max_z_pc: 1.0
 
 rviz_timer: 0.5 # 0.0 if no visualization
 
-point_cloud_topics: ["/pepper/camera/depth/points"]
-point_cloud_frames: ["/CameraDepth_optical_frame"]
+point_cloud_topics: ["/camera/depth/color/points"]
+point_cloud_frames: ["/camera_depth_optical_frame"]
 
 # social agents config
 social_agents_topic: "/pedsim_simulator/simulated_agents"
@@ -20,11 +23,8 @@ social_agent_radius: 0.4
 
 social_relevance_validity_checking: True
 robot_distance_view_max: 8
-robot_distance_view_min: 7.5
+robot_distance_view_min: 4.0
 robot_angle_view: 3.1
-robot_velocity_threshold: 0.35
+robot_velocity_threshold: 0.5
 
-min_z_pc: 0.15
-max_z_pc: 1.0
-
-social_comfort_amplitude: 15
+social_comfort_amplitude: 30
