@@ -6,6 +6,7 @@ import time
 from psmm_drive.msg import PSMMDriveAction, PSMMDriveGoal
 from sensor_msgs.msg import PointCloud2
 from move_base_msgs.msg import MoveBaseAction, MoveBaseGoal
+from std_msgs.msg import Bool
 
 
 def psmm_drive_client():
@@ -13,6 +14,7 @@ def psmm_drive_client():
     time.sleep(10)
     psmm_client = actionlib.SimpleActionClient("psmm_drive_node", PSMMDriveAction)
     dwa_client = actionlib.SimpleActionClient("move_base", MoveBaseAction)
+    goal_av_pub = rospy.Publisher("/goal_available", Bool, queue_size=1)
 
     # Waits until the action server has started up and started
     # listening for goals.
@@ -42,6 +44,8 @@ def psmm_drive_client():
     # Sends the goal to the action server.
     psmm_client.send_goal(goal)
 
+    goal_av_pub.publish(True)
+
     while True:
         dwa_client.send_goal(dwa_goal)
         rospy.sleep(0.5)
@@ -50,7 +54,7 @@ def psmm_drive_client():
     psmm_client.wait_for_result()
 
     # Prints out the result of executing the action
-    return psmm_client.get_result()  # A FibonacciResult
+    return psmm_client.get_result()
 
 
 if __name__ == "__main__":
@@ -59,7 +63,7 @@ if __name__ == "__main__":
         # publish and subscribe over ROS.
         rospy.init_node("psmm_drive_client_py")
         time.sleep(10)
-        rospy.wait_for_message("/pepper/camera/depth/points", PointCloud2)
+        rospy.wait_for_message("/camera/depth/color/points", PointCloud2)
         result = psmm_drive_client()
     except rospy.ROSInterruptException:
         print("program interrupted before completion")
