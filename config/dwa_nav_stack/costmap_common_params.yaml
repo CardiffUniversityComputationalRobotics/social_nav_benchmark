@@ -13,7 +13,7 @@ static_layer:
   lethal_cost_threshold: 100 # default: 100
   # The topic that the costmap subscribes to for the static map. This parameter is useful when you have multiple
   # costmap instances within a single node that you want to use different static maps.
-  map_topic: map # default: "map"
+  map_topic: projected_map # default: "map"
 
 #
 # configure the obstacle layer plugin

@@ -1,16 +1,16 @@
 force_desired: 20
 force_obstacle: 0.5
 force_social: 5
-cmd_vel_topic: "/pepper/cmd_vel"
+cmd_vel_topic: "/stretch_diff_drive_controller/cmd_vel"
 max_vel: 0.34
 max_vel_turn: 0.7
 omni_drive: False
 current_goal_topic: "/psmm_current_goal"
 
 social_agents_topic: "/pedsim_simulator/simulated_agents"
-odom_topic: "/pepper/odom_groundtruth"
-map_topic: "/map"
-laser_topic: "/rplidar_scan"
+odom_topic: "/ground_truth"
+map_topic: "/projected_map"
+laser_topic: "/scan"
 
 goal_path_topic: "/move_base/DWAPlannerROS/global_plan"
 # waypoints:

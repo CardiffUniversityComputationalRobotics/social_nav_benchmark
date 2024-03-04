@@ -3,7 +3,7 @@
     <arg name="robot_speed" default="0.34" />
 
     <node pkg="cadrl_ros" type="cadrl_node_3d.py" name="cadrl_node" output="screen">
-        <rosparam command="load" file="$(find pepper_social_nav_tests)/config/cadrl_nav_stack/cadrl_params.yaml" />
+        <rosparam command="load" file="$(find social_nav_benchmark)/config/cadrl_nav_stack/cadrl_params.yaml" />
     </node>
 
     <!-- pedsim agent state to cluster msg converter -->
