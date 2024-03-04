@@ -4,7 +4,9 @@ import rospy
 import actionlib
 import time
 from sfm_diff_drive.msg import SFMDriveAction, SFMDriveGoal
+from sensor_msgs.msg import PointCloud2
 from move_base_msgs.msg import MoveBaseAction, MoveBaseGoal
+from std_msgs.msg import Bool
 
 
 def sfm_drive_client():
@@ -13,6 +15,7 @@ def sfm_drive_client():
     sfm_client = actionlib.SimpleActionClient("sfm_drive_node", SFMDriveAction)
 
     dwa_client = actionlib.SimpleActionClient("move_base", MoveBaseAction)
+    goal_av_pub = rospy.Publisher("/goal_available", Bool, queue_size=1)
 
     sfm_client.wait_for_server()
 
@@ -37,6 +40,7 @@ def sfm_drive_client():
     goal.goal.y = float(y_goal)
 
     sfm_client.send_goal(goal)
+    goal_av_pub.publish(True)
 
     while True:
         dwa_client.send_goal(dwa_goal)
@@ -53,6 +57,8 @@ if __name__ == "__main__":
         # Initializes a rospy node so that the SimpleActionClient can
         # publish and subscribe over ROS.
         rospy.init_node("sfm_drive_client_py")
+        time.sleep(10)
+        rospy.wait_for_message("/camera/depth/color/points", PointCloud2)
         result = sfm_drive_client()
     except rospy.ROSInterruptException:
         print("program interrupted before completion")
