@@ -32,9 +32,9 @@
         <arg name="y_pos" default="$(arg y_pos)"/>
     </include>
 
-    <include file="$(find social_nav_benchmark)/launch/psmm_nav_stack/psmm_nav_stack_drive.launch" />
+    <include file="$(find social_nav_benchmark)/launch/psmm_nav_stack/psmm_drive.launch" />
 
-    <node pkg="social_nav_benchmark" type="psmm_nav_stack_requester.py" name="psmm_nav_stack_requester">
+    <node pkg="social_nav_benchmark" type="psmm_requester.py" name="psmm_nav_stack_requester">
         <param name="x_goal" value="$(arg x_goal)" />
         <param name="y_goal" value="$(arg y_goal)" />
     </node>
