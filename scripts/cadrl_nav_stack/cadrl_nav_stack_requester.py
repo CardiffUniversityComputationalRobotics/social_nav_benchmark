@@ -92,11 +92,11 @@ class cadrl_nav_stack_client:
             )
             # print("current distance dif: ", current_distance_dif)
             distance_to_goal = math.sqrt(
-                (self.waypoints[-1][0] - self.robot_current_pos[0]) ** 2
-                + (self.waypoints[-1][1] - self.robot_current_pos[1]) ** 2
+                (self.x_goal - self.robot_current_pos[0]) ** 2
+                + (self.y_goal - self.robot_current_pos[1]) ** 2
             )
 
-            if len(self.waypoints) > 1 and distance_to_goal > 1.5:
+            if len(self.waypoints) > 1 and distance_to_goal > 0.5:
 
                 waypoints_marker = MarkerArray()
 
@@ -139,7 +139,7 @@ class cadrl_nav_stack_client:
                 self.goal_av_pub.publish(True)
                 self.subgoals_pub.publish(self.goal)
 
-            elif distance_to_goal <= 1.5:
+            elif distance_to_goal <= 0.5:
                 self.result_val = True
                 self.result_pub.publish(self.result_val)
 
