@@ -21,8 +21,8 @@ measure_rate: 0.5
 sim: True # whether the test is being done in simulation or real experiment
 
 #! saving files config
-csv_dir: "/home/sasm/ros/noetic/system/src/social_nav_benchmark/results"
+csv_dir: "/home/steven/ros/noetic/system/src/social_nav_benchmark/results"
 approach_name: "cadrl_planner"
-csv_name: "22_02_sam.csv"
+csv_name: "04_03_sam.csv"
 
 max_test_time: 500
