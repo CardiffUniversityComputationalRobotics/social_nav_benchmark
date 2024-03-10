@@ -26,7 +26,7 @@ max_rot_vel: 0.6
 
 # Collision checking
 octomap_service: /octomap_binary
-robot_base_radius: 0.35
+robot_base_radius: 0.3
 
 odometry_topic: /ground_truth
 query_goal_topic: /smf_move_base_planner/query_goal
