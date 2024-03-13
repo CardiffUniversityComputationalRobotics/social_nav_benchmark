@@ -1,9 +1,0 @@
-# Control parameters
-# SST vel params
-max_trans_vel: 0.25
-max_rot_vel: 0.7
-
-query_goal_topic: /smf_move_base_planner/query_goal
-control_path_topic: /smf_move_base_planner/path
-control_output_topic: /stretch_diff_drive_controller/cmd_vel
-robot_frame: "base_footprint"
