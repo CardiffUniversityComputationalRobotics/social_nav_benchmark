@@ -1,0 +1,28 @@
+# ! TOPICS
+clock_topic: "/clock"
+cpu_topic: "/cpu_monitor/smf_move_base_planner/cpu"
+goal_reached_topic: "/smf_move_base_planner/goal_reached"
+goal_topic: "/goal_available"
+collision_counter_topic: "/collision_counter"
+num_nodes_topic: "/smf_move_base_planner/smf_num_nodes" # only considered if the approach is sampling based
+agent_states_topic: "/pedsim_simulator/simulated_agents"
+odom_topic: "/ground_truth"
+
+# octomap service
+octomap_service: /octomap_binary
+
+#! robot and agents params
+robot_radius: 0.15
+robot_height: 1.0
+agent_radius: 0.35
+
+# ! measuring characteristics
+measure_rate: 0.1
+sim: True # whether the test is being done in simulation or real experiment
+
+#! saving files config
+csv_dir: "/home/sasm/ros/noetic/system/src/social_nav_benchmark/results"
+approach_name: "smf_sst_planner"
+csv_name: "11_03_smf_sst.csv"
+
+max_test_time: 500
