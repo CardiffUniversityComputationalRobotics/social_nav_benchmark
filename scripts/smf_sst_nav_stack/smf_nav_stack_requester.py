@@ -10,7 +10,7 @@ from geometry_msgs.msg import PoseStamped
 
 
 def smf_nav_stack_client():
-    time.sleep(25)
+    time.sleep(40)
     client = actionlib.SimpleActionClient("/smf_goto_action", Goto2DAction)
 
     goal_av_pub = rospy.Publisher("/goal_available", Bool, queue_size=1)

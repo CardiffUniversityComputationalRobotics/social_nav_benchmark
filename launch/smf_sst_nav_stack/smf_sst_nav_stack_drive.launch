@@ -2,7 +2,7 @@
 <launch>
 
     <!-- !MAPPER -->
-    <node name="smf_move_base_mapper" pkg="smf_move_base_mapping" type="smf_move_base_mapper" required="true" output="screen" launch-prefix="bash -c 'sleep 10; $0 $@' ">
+    <node name="smf_move_base_mapper" pkg="smf_move_base_mapping" type="smf_move_base_mapper" required="true" output="screen">
         <rosparam command="load" file="$(find social_nav_benchmark)/config/smf_sst_nav_stack/smf_sst_move_base_mapping.yaml" />
     </node>
 
@@ -11,7 +11,7 @@
     </node>
 
     <!-- !PLANNER -->
-    <node name="smf_move_base_planner" pkg="smf_move_base_planning" type="smf_move_base_planner" required="true" output="screen">
+    <node name="smf_move_base_planner" pkg="smf_move_base_planning" type="smf_move_base_planner" required="true" output="screen" launch-prefix="bash -c 'sleep 5; $0 $@' ">
         <rosparam command="load" file="$(find social_nav_benchmark)/config/smf_sst_nav_stack/smf_sst_move_base_planning.yaml" />
     </node>
 
