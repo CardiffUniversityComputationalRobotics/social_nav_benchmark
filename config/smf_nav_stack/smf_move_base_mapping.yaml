@@ -3,10 +3,10 @@ resolution: 0.15
 map_frame: "map"
 fixed_frame: "odom"
 robot_frame: "base_footprint"
-# offline_octomap_path: ""
-offline_octomap_path: "/home/steven/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
+offline_octomap_path: ""
+# offline_octomap_path: "/home/steven/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
 visualize_free_space: True
-mapping_max_range: 5
+mapping_max_range: 8
 odometry_topic: "/ground_truth"
 # odometry_topic: "/pepper/odom_groundtruth"
 
@@ -15,8 +15,8 @@ max_z_pc: 1.15
 
 rviz_timer: 2 # 0.0 if no visualization
 
-point_cloud_topics: ["/camera/depth/color/points"]
-point_cloud_frames: ["/camera_depth_optical_frame"]
+point_cloud_topic: "/camera/depth/color/points"
+point_cloud_frame: "/camera_depth_optical_frame"
 
 # point_cloud_topics: ["/pepper/camera/depth/points"]
 # point_cloud_frames: ["/CameraDepth_optical_frame"]
@@ -31,6 +31,6 @@ robot_distance_view_min: 4
 robot_angle_view: 3.1
 robot_velocity_threshold: 0.5
 
-social_heatmap_decay_factor: 0.8
+social_heatmap_decay_factor: 0.1
 
 social_comfort_amplitude: 30
