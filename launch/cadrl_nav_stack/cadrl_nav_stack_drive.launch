@@ -1,6 +1,6 @@
 <launch>
 
-    <arg name="robot_speed" default="0.34" />
+    <arg name="robot_speed" default="0.3" />
 
     <node pkg="cadrl_ros" type="cadrl_node_3d.py" name="cadrl_node" output="screen">
         <rosparam command="load" file="$(find social_nav_benchmark)/config/cadrl_nav_stack/cadrl_params.yaml" />

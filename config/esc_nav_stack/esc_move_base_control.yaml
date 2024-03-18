@@ -1,5 +1,5 @@
 # Control parameters
-max_vel: 0.34
+max_vel: 0.3
 min_vel: 0.05
 max_turn_rate: 0.6
 min_turn_rate: 0.05

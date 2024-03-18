@@ -1,7 +1,7 @@
 # Control parameters
 # SST vel params
 max_trans_vel: 0.25
-max_rot_vel: 0.8
+max_rot_vel: 1.0
 
 query_goal_topic: /smf_move_base_planner/query_goal
 control_path_topic: /smf_move_base_planner/path

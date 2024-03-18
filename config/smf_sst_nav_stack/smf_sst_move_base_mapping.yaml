@@ -18,12 +18,12 @@ max_z_pc: 1.15
 
 rviz_timer: 2 # 0.0 if no visualization
 
-minimum_range: 0.4 # -1 if no filtering is required
-laser_scan_topics: ["/scan"]
-laser_scan_frames: ["/laser"]
+minimum_range: 0.3 # -1 if no filtering is required
+laser_scan_topic: "/scan"
+laser_scan_frame: "/laser"
 
-point_cloud_topics: ["/camera/depth/color/points"]
-point_cloud_frames: ["/camera_depth_optical_frame"]
+point_cloud_topic: "/camera/depth/color/points"
+point_cloud_frame: "/camera_depth_optical_frame"
 
 # point_cloud_topics: ["/pepper/camera/depth/points"]
 # point_cloud_frames: ["/CameraDepth_optical_frame"]

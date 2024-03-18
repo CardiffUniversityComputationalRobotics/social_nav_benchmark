@@ -17,12 +17,12 @@ local_optimization_objective: SocialComfort
 motion_cost_interpolation: False
 xy_goal_tolerance: 0.1
 local_xy_goal_tolerance: 1
-visualize_tree: True
+visualize_tree: False
 global_time_percent: 10
 
 # SST vel params
-max_trans_vel: 0.3
-max_rot_vel: 0.6
+max_trans_vel: 0.25
+max_rot_vel: 0.8
 
 # Collision checking
 octomap_service: /octomap_binary

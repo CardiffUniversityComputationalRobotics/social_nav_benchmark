@@ -1,7 +1,7 @@
 # Control parameters
 max_vel: 0.3
 min_vel: 0.05
-max_turn_rate: 0.6
+max_turn_rate: 0.8
 min_turn_rate: 0.05
 controller_hz: 100.0
 # soon this will be changed to the local path solution
