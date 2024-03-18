@@ -34,7 +34,7 @@
 
     <include file="$(find social_nav_benchmark)/launch/smf_sst_nav_stack/smf_sst_nav_stack_drive.launch" />
 
-    <node pkg="social_nav_benchmark" type="smf_nav_stack_requester.py" name="smf_nav_stack_requester">
+    <node pkg="social_nav_benchmark" type="smf_sst_nav_stack_requester.py" name="smf_nav_stack_requester">
         <param name="x_goal" value="$(arg x_goal)" />
         <param name="y_goal" value="$(arg y_goal)" />
     </node>

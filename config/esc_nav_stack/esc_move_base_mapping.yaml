@@ -10,12 +10,12 @@ mapping_max_range: 8
 odometry_topic: "/ground_truth"
 
 min_z_pc: 0.15
-max_z_pc: 1.0
+max_z_pc: 1.15
 
 rviz_timer: 0.5 # 0.0 if no visualization
 
-point_cloud_topics: ["/camera/depth/color/points"]
-point_cloud_frames: ["/camera_depth_optical_frame"]
+point_cloud_topic: "/camera/depth/color/points"
+point_cloud_frame: "/camera_depth_optical_frame"
 
 # social agents config
 social_agents_topic: "/pedsim_simulator/simulated_agents"
