@@ -13,9 +13,9 @@ robot = "stretch"
 # ==========================================
 
 
-# versions_list = ["bookstore", "small_warehouse", "small_house", "office", "museum"]
+versions_list = ["bookstore", "small_warehouse", "small_house", "office"]
 
-versions_list = ["museum"]
+# versions_list = ["museum"]
 
 version_choice = random.choice(versions_list)
 
@@ -90,28 +90,28 @@ museum_positions = [
 
 
 if version_choice == "bookstore":
-    import scenario_modifier_bookstore
+    # import scenario_modifier_bookstore
 
     start_position = random.choice(bookstore_positions)
     bookstore_positions.remove(start_position)
     goal_position = random.choice(bookstore_positions)
 
 elif version_choice == "small_warehouse":
-    import scenario_modifier_small_warehouse
+    # import scenario_modifier_small_warehouse
 
     start_position = random.choice(small_warehouse_positions)
     small_warehouse_positions.remove(start_position)
     goal_position = random.choice(small_warehouse_positions)
 
 elif version_choice == "small_house":
-    import scenario_modifier_small_house
+    # import scenario_modifier_small_house
 
     start_position = random.choice(small_house_positions)
     small_house_positions.remove(start_position)
     goal_position = random.choice(small_house_positions)
 
 elif version_choice == "office":
-    import scenario_modifier_office
+    # import scenario_modifier_office
 
     start_position = random.choice(office_positions)
     office_positions.remove(start_position)
