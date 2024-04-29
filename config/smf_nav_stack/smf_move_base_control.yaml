@@ -1,13 +1,9 @@
 # Control parameters
 max_vel: 0.3
 min_vel: 0.05
-<<<<<<< HEAD
 max_turn_rate: 0.6
 min_turn_rate: 0.15
-=======
-max_turn_rate: 0.8
-min_turn_rate: 0.05
->>>>>>> 7dd17a32dac253d8dd19ef378dc71557e89d5262
+
 controller_hz: 100.0
 # soon this will be changed to the local path solution
 control_path_topic: /smf_move_base_planner/smf_move_base_solution_path
