@@ -3,8 +3,8 @@ resolution: 0.15
 map_frame: "map"
 fixed_frame: "odom"
 robot_frame: "base_footprint"
-# offline_octomap_path: ""
-offline_octomap_path: "/home/steven/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
+offline_octomap_path: ""
+# offline_octomap_path: "/home/steven/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
 visualize_free_space: True
 mapping_max_range: 5
 odometry_topic: "/ground_truth"
