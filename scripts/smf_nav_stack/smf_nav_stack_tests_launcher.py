@@ -8,14 +8,13 @@ rospack = rospkg.RosPack()
 # ! configurations of robot and visualization
 # ==========================================
 gazebo_gui = False
-rviz_gui = True
+rviz_gui = False
 robot = "stretch"
 # ==========================================
 
 
-# versions_list = ["bookstore", "small_warehouse", "small_house", "office", "museum"]
+versions_list = ["bookstore", "small_warehouse", "small_house", "office"]
 
-versions_list = ["small_house"]
 
 version_choice = random.choice(versions_list)
 

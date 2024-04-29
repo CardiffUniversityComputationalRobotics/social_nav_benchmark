@@ -3,7 +3,7 @@
 
 
     <!-- !MAPPING -->
-    <node name="esc_move_base_mapping" pkg="esc_move_base_mapping" type="esc_move_base_mapper" required="true" output="screen" launch-prefix="bash -c 'sleep 25; $0 $@' ">
+    <node name="esc_move_base_mapping" pkg="esc_move_base_mapping" type="esc_move_base_mapper" required="true" output="screen" launch-prefix="bash -c 'sleep 5; $0 $@' ">
         <rosparam command="load" file="$(find social_nav_benchmark)/config/esc_nav_stack/esc_move_base_mapping.yaml" />
     </node>
 

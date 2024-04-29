@@ -22,19 +22,20 @@ global_time_percent: 10
 
 # SST vel params
 max_trans_vel: 0.25
-max_rot_vel: 0.6
+max_rot_vel: 0.8
 
 # Collision checking
 octomap_service: /octomap_binary
-robot_base_radius: 0.35
+robot_base_radius: 0.25
 
 odometry_topic: /ground_truth
+# odometry_topic: /pepper/odom_groundtruth
 query_goal_topic: /smf_move_base_planner/query_goal
 solution_path_topic: /smf_move_base_planner/solution_path
 
 goto_action: /smf_goto_action
 
-local_path_range: 4.0
+local_path_range: 3.0
 local_reuse_last_best_solution: True
 local_use_social_heatmap: False
 use_risk_zones: False

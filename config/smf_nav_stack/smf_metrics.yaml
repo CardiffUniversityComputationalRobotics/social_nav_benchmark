@@ -16,17 +16,18 @@ goal_position_topic: "/smf_move_base_planner/query_goal_pose_rviz"
 octomap_service: /octomap_binary
 
 #! robot and agents params
-robot_radius: 0.2
+robot_radius: 0.15
 robot_height: 1.0
 agent_radius: 0.35
 
 # ! measuring characteristics
-measure_rate: 0.5
+measure_rate: 10
 sim: True # whether the test is being done in simulation or real experiment
 
 #! saving files config
 csv_dir: "/home/adam/ros/noetic/system/src/social_nav_benchmark/results"
 approach_name: "smf_planner"
+
 csv_name: "test.csv"
 
-max_test_time: 500
+max_test_time: 800
