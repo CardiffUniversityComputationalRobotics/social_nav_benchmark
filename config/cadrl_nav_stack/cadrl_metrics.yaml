@@ -7,6 +7,7 @@ collision_counter_topic: "/collision_counter"
 # num_nodes_topic: "" # only considered if the approach is sampling based
 agent_states_topic: "/pedsim_simulator/simulated_agents"
 odom_topic: "/ground_truth"
+acceleration_monitor_topic: "/acceleration_monitor"
 
 # octomap service
 octomap_service: /octomap_binary

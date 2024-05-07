@@ -13,9 +13,9 @@ robot = "stretch"
 # ==========================================
 
 
-# versions_list = ["bookstore", "small_warehouse", "small_house", "office", "museum"]
+versions_list = ["bookstore", "small_warehouse", "small_house", "office", "museum"]
 
-versions_list = ["museum"]
+#versions_list = ["museum"]
 
 version_choice = random.choice(versions_list)
 

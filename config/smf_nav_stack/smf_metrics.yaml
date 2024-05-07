@@ -21,13 +21,13 @@ robot_height: 1.0
 agent_radius: 0.35
 
 # ! measuring characteristics
-measure_rate: 10
+measure_rate: 5
 sim: True # whether the test is being done in simulation or real experiment
 
 #! saving files config
-csv_dir: "/home/adam/ros/noetic/system/src/social_nav_benchmark/results"
+csv_dir: "/home/adamnaylor/ros/noetic/system/src/social_nav_benchmark/results"
 approach_name: "smf_planner"
 
-csv_name: "test.csv"
+csv_name: "01_05_smf.csv"
 
 max_test_time: 800

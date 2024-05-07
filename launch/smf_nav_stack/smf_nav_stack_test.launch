@@ -48,7 +48,9 @@
     <node pkg="social_nav_metrics" type="collision_counter" name="collision_counter_node" output="screen">
         <rosparam command="load" file="$(find social_nav_benchmark)/config/smf_nav_stack/smf_metrics.yaml"/>
     </node> -->
-    <include file="$(find social_nav_metrics)/launch/metrics_recorder.launch" />
+    <include file="$(find social_nav_metrics)/launch/metrics_recorder.launch" >
+        <arg name="config_file" default="$(find social_nav_benchmark)/config/smf_nav_stack/smf_metrics.yaml"/>
+    </include>
 
     <!-- ==================== -->
 

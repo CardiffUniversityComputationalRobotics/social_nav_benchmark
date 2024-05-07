@@ -8,7 +8,7 @@ rospack = rospkg.RosPack()
 # ! configurations of robot and visualization
 # ==========================================
 gazebo_gui = False
-rviz_gui = False
+rviz_gui = True
 robot = "stretch"
 # ==========================================
 
