@@ -8,6 +8,7 @@ collision_counter_topic: "/collision_counter"
 agent_states_topic: "/pedsim_simulator/simulated_agents"
 odom_topic: "/ground_truth"
 acceleration_monitor_topic: "/acceleration_monitor"
+goal_position_topic: "/move_base/goal"
 
 # octomap service
 octomap_service: /octomap_binary
@@ -18,12 +19,12 @@ robot_height: 1.0
 agent_radius: 0.35
 
 # ! measuring characteristics
-measure_rate: 10
+measure_rate: 5
 sim: True # whether the test is being done in simulation or real experiment
 
 #! saving files config
-csv_dir: "/home/steven/ros/noetic/system/src/social_nav_benchmark/results"
+csv_dir: "/home/adamnaylor/ros/noetic/system/src/social_nav_benchmark/results"
 approach_name: "cadrl_planner"
-csv_name: "18_03_sam.csv"
+csv_name: "07_05_sam.csv"
 
 max_test_time: 800
