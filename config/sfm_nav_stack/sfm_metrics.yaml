@@ -7,6 +7,8 @@ collision_counter_topic: "/collision_counter"
 # num_nodes_topic: "" # only considered if the approach is sampling based
 agent_states_topic: "/pedsim_simulator/simulated_agents"
 odom_topic: "/ground_truth"
+acceleration_monitor_topic: "/acceleration_monitor"
+goal_position_topic: "/sfm_drive_node/goal"
 
 # octomap service
 octomap_service: /octomap_binary
@@ -17,12 +19,12 @@ robot_height: 1.0
 agent_radius: 0.35
 
 # ! measuring characteristics
-measure_rate: 0.5
+measure_rate: 5
 sim: True # whether the test is being done in simulation or real experiment
 
 #! saving files config
-csv_dir: "/home/sasm/ros/noetic/system/src/social_nav_benchmark/results"
+csv_dir: "/home/adamnaylor/ros/noetic/system/src/social_nav_benchmark/results"
 approach_name: "sfm_planner"
-csv_name: "03_03_sam.csv"
+csv_name: "15_05_sfm.csv"
 
 max_test_time: 500
