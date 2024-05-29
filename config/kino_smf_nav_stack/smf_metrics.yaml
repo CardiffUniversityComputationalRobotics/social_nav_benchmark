@@ -22,7 +22,7 @@ sim: True # whether the test is being done in simulation or real experiment
 
 #! saving files config
 csv_dir: "/home/steven/ros/noetic/system/src/social_nav_benchmark/results"
-approach_name: "smf_sst_planner"
-csv_name: "15_03_smf_sst.csv"
+approach_name: "kino_smf_planner"
+csv_name: "15_03_kino_smf.csv"
 
 max_test_time: 800

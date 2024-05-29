@@ -40,4 +40,4 @@ local_reuse_last_best_solution: True
 local_use_social_heatmap: False
 use_risk_zones: False
 
-grid_map_service: "/smf_move_base_mapper/get_grid_map"
+grid_map_service: "/kino_smf_move_base_mapper/get_grid_map"

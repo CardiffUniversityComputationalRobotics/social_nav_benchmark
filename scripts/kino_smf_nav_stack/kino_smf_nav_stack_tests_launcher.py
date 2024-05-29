@@ -118,7 +118,6 @@ elif version_choice == "office":
     goal_position = random.choice(office_positions)
 
 elif version_choice == "museum":
-
     start_position = random.choice(museum_positions)
     museum_positions.remove(start_position)
     goal_position = random.choice(museum_positions)
@@ -186,7 +185,7 @@ rospy.init_node("smf_nav_stack_tests_launcher")
 
 LAUNCH_FILE = (
     rospack.get_path("social_nav_benchmark")
-    + "/launch/smf_sst_nav_stack/smf_sst_nav_stack_test.launch"
+    + "/launch/kino_smf_nav_stack/kino_smf_nav_stack_test.launch"
 )
 
 launch = init_launch(
