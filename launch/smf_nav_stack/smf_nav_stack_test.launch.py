@@ -1,0 +1,37 @@
+from launch import LaunchDescription
+from launch_ros.substitutions import FindPackageShare
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.actions import IncludeLaunchDescription
+
+
+def generate_launch_description():
+
+    # ! PACKAGES DIR
+    social_nav_sims_dir = FindPackageShare(package="social_nav_sims").find(
+        "social_nav_sims"
+    )
+    social_nav_metrics_dir = FindPackageShare(package="social_nav_metrics").find(
+        "social_nav_metrics"
+    )
+
+    # ! EXTERNAL LAUNCH FILES
+    scenario_sim_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            [social_nav_sims_dir, "/launch/", "scenario_sim.launch.py"]
+        )
+    )
+
+    metrics_recorder_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            [social_nav_metrics_dir, "/launch/", "metrics_recorder.launch.py"]
+        )
+    )
+
+    # ! LAUNCH DESCRIPTION DECLARATION
+    ld = LaunchDescription()
+
+    # ! LAUNCH FILES
+    ld.add_action(scenario_sim_launch)
+    ld.add_action(metrics_recorder_launch)
+
+    return ld
