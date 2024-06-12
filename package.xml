@@ -1,66 +1,49 @@
 <?xml version="1.0"?>
-<package format="2">
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
   <name>social_nav_benchmark</name>
   <version>0.0.0</version>
   <description>The social_nav_benchmark package</description>
+  <maintainer email="silvas1@cardiff.ac.uk">Steven Silva</maintainer>
+  <license>MIT</license>
 
-  <!-- One maintainer tag required, multiple allowed, one person per tag -->
-  <!-- Example:  -->
-  <!-- <maintainer email="jane.doe@example.com">Jane Doe</maintainer> -->
-  <maintainer email="sasm@todo.todo">sasm</maintainer>
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
 
-
-  <license>TODO</license>
-
-  <buildtool_depend>catkin</buildtool_depend>
-  <build_depend>actionlib</build_depend>
-  <build_depend>actionlib_msgs</build_depend>
   <build_depend>nav_msgs</build_depend>
-  <build_depend>roscpp</build_depend>
-  <build_depend>rospy</build_depend>
+  <build_depend>rclpy</build_depend>
   <build_depend>sensor_msgs</build_depend>
   <build_depend>std_msgs</build_depend>
-  <build_depend>tf</build_depend>
-  <build_depend>tf2</build_depend>
   <build_depend>tf2_ros</build_depend>
-  <build_export_depend>actionlib</build_export_depend>
-  <build_export_depend>actionlib_msgs</build_export_depend>
   <build_export_depend>nav_msgs</build_export_depend>
-  <build_export_depend>roscpp</build_export_depend>
-  <build_export_depend>rospy</build_export_depend>
+  <build_export_depend>rclpy</build_export_depend>
   <build_export_depend>sensor_msgs</build_export_depend>
   <build_export_depend>std_msgs</build_export_depend>
-  <build_export_depend>tf</build_export_depend>
-  <build_export_depend>tf2</build_export_depend>
   <build_export_depend>tf2_ros</build_export_depend>
-  <exec_depend>actionlib</exec_depend>
-  <exec_depend>actionlib_msgs</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
-  <exec_depend>roscpp</exec_depend>
-  <exec_depend>rospy</exec_depend>
+  <exec_depend>rclpy</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>
-  <exec_depend>tf</exec_depend>
-  <exec_depend>tf2</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
 
-  <depend>pedsim_ros</depend>
+  <depend>pedsim_msgs</depend>
+  <depend>pedsim_simulator</depend>
   <depend>pedsim_gazebo_plugin</depend>
 
+  <!-- SOCIAL NAV PACKAGES FOR BENCHMARKING -->
   <depend>social_nav_sims</depend>
   <depend>social_nav_metrics</depend>
 
+
   <!-- ! support social nav systems -->
-  <depend>esc_move_base_planning</depend>
+  <!-- <depend>esc_move_base_planning</depend>
   <depend>smf_move_base_planning</depend>
   <depend>cadrl_ros</depend>
   <depend>sfm_diff_drive</depend>
-  <depend>psmm_drive</depend>
-
-
-  <!-- The export tag contains other, unspecified, tags -->
+  <depend>psmm_drive</depend> -->
   <export>
-    <!-- Other tools can request additional information be placed here -->
-
+    <build_type>ament_python</build_type>
   </export>
 </package>
