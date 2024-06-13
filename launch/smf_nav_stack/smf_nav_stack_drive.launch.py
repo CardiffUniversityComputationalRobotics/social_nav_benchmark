@@ -19,7 +19,7 @@ def generate_launch_description():
         "mapping_config_file",
         default_value=[
             social_nav_benchmark_dir,
-            "/config/smf_nav_stack/smf_nav_stack_mapping.yaml",
+            "/config/smf_nav_stack/smf_move_base_mapping.yaml",
         ],
         description="Configuration file for mapping.",
     )

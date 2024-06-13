@@ -13,8 +13,8 @@ def generate_launch_description():
     social_nav_metrics_dir = FindPackageShare(package="social_nav_metrics").find(
         "social_nav_metrics"
     )
-    social_nav_benchmark_dir = FindPackageShare(package="social_nav_metrics").find(
-        "social_nav_metrics"
+    social_nav_benchmark_dir = FindPackageShare(package="social_nav_benchmark").find(
+        "social_nav_benchmark"
     )
 
     # ! EXTERNAL LAUNCH FILES
