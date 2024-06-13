@@ -13,6 +13,9 @@ def generate_launch_description():
     social_nav_metrics_dir = FindPackageShare(package="social_nav_metrics").find(
         "social_nav_metrics"
     )
+    social_nav_benchmark_dir = FindPackageShare(package="social_nav_metrics").find(
+        "social_nav_metrics"
+    )
 
     # ! EXTERNAL LAUNCH FILES
     scenario_sim_launch = IncludeLaunchDescription(
@@ -24,7 +27,11 @@ def generate_launch_description():
     metrics_recorder_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             [social_nav_metrics_dir, "/launch/", "metrics_recorder.launch.py"]
-        )
+        ),
+        launch_arguments={
+            "metrics_config_file": social_nav_benchmark_dir
+            + "/config/smf_nav_stack/smf_metrics.yaml"
+        }.items(),
     )
 
     # ! LAUNCH DESCRIPTION DECLARATION
