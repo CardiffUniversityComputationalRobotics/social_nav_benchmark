@@ -40,4 +40,4 @@ smf_move_base_planner:
     local_use_social_heatmap: False
     use_risk_zones: False
 
-    grid_map_service: "/smf_move_base_mapper/get_grid_map"
+    grid_map_service: "/get_grid_map"
