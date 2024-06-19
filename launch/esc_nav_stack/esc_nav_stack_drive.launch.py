@@ -105,6 +105,6 @@ def generate_launch_description():
     ld.add_action(mapping_node)
     # ld.add_action(planning_node)
     # ld.add_action(control_node)
-    # ld.add_action(grid_map_viz_node)
+    ld.add_action(grid_map_viz_node)
 
     return ld

@@ -1,16 +1,18 @@
-grid_map_topic: /esc_move_base_mapping/social_grid_map
+grid_map_visualization:
+  ros__parameters:
+    grid_map_topic: /social_grid_map
+    grid_map_visualizations: [comfort, full]
 
-grid_map_visualizations:
-  - name: comfort
-    type: occupancy_grid
-    params:
-      layer: comfort
-      data_min: 0
-      data_max: 100
+    comfort:
+      type: occupancy_grid
+      params:
+        layer: comfort
+        data_min: 0.0
+        data_max: 100.0
 
-  - name: full
-    type: occupancy_grid
-    params:
-      layer: full
-      data_min: 0
-      data_max: 100
+    full:
+      type: occupancy_grid
+      params:
+        layer: full
+        data_min: 0.0
+        data_max: 100.0
