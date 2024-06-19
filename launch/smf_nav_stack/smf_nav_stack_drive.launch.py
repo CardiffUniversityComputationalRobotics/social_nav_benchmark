@@ -42,6 +42,15 @@ def generate_launch_description():
         description="Configuration file for control.",
     )
 
+    grid_map_viz_config_file_param = DeclareLaunchArgument(
+        "grid_map_viz_config_file",
+        default_value=[
+            social_nav_benchmark_dir,
+            "/config/smf_nav_stack/grid_map_smf.yaml",
+        ],
+        description="Configuration file for control.",
+    )
+
     # ! NODES
     mapping_node = TimerAction(
         period=10.0,
@@ -75,6 +84,14 @@ def generate_launch_description():
         on_exit=Shutdown(),
     )
 
+    grid_map_viz_node = Node(
+        package="grid_map_visualization",
+        executable="grid_map_visualization",
+        name="grid_map_visualization",
+        output="screen",
+        parameters=[LaunchConfiguration("grid_map_viz_config_file")],
+    )
+
     # ! LAUNCH DESCRIPTION DECLARATION
     ld = LaunchDescription()
 
@@ -82,10 +99,12 @@ def generate_launch_description():
     ld.add_action(mapping_config_file_param)
     ld.add_action(planning_config_file_param)
     ld.add_action(control_config_file_param)
+    ld.add_action(grid_map_viz_config_file_param)
 
     # ! NODES
     ld.add_action(mapping_node)
     ld.add_action(planning_node)
     ld.add_action(control_node)
+    ld.add_action(grid_map_viz_node)
 
     return ld
