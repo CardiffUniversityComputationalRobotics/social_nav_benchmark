@@ -34,11 +34,22 @@ def generate_launch_description():
         }.items(),
     )
 
+    smf_nav_stack_drive_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            [
+                social_nav_benchmark_dir,
+                "/launch/smf_nav_stack/",
+                "smf_nav_stack_drive.launch.py",
+            ]
+        )
+    )
+
     # ! LAUNCH DESCRIPTION DECLARATION
     ld = LaunchDescription()
 
     # ! LAUNCH FILES
     ld.add_action(scenario_sim_launch)
     ld.add_action(metrics_recorder_launch)
+    ld.add_action(smf_nav_stack_drive_launch)
 
     return ld

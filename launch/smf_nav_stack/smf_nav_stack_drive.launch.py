@@ -1,10 +1,10 @@
-import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch_ros.substitutions import FindPackageShare
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, Shutdown
 from launch_ros.actions import Node
 from launch.substitutions import LaunchConfiguration
+from launch.actions import TimerAction
 
 
 def generate_launch_description():
@@ -33,13 +33,28 @@ def generate_launch_description():
         description="Configuration file for planning.",
     )
 
+    control_config_file_param = DeclareLaunchArgument(
+        "control_config_file",
+        default_value=[
+            social_nav_benchmark_dir,
+            "/config/smf_nav_stack/smf_move_base_control.yaml",
+        ],
+        description="Configuration file for control.",
+    )
+
     # ! NODES
-    mapping_node = Node(
-        package="smf_move_base_mapping",
-        executable="smf_move_base_mapper",
-        name="smf_move_base_mapper",
-        output="screen",
-        parameters=[LaunchConfiguration("mapping_config_file")],
+    mapping_node = TimerAction(
+        period=10.0,
+        actions=[
+            Node(
+                package="smf_move_base_mapping",
+                executable="smf_move_base_mapper",
+                name="smf_move_base_mapper",
+                output="screen",
+                parameters=[LaunchConfiguration("mapping_config_file")],
+                on_exit=Shutdown(),
+            )
+        ],
     )
 
     planning_node = Node(
@@ -48,6 +63,16 @@ def generate_launch_description():
         name="smf_move_base_planner",
         output="screen",
         parameters=[LaunchConfiguration("planning_config_file")],
+        on_exit=Shutdown(),
+    )
+
+    control_node = Node(
+        package="smf_move_base_control",
+        executable="base_controller",
+        name="smf_move_base_controller",
+        output="screen",
+        parameters=[LaunchConfiguration("control_config_file")],
+        on_exit=Shutdown(),
     )
 
     # ! LAUNCH DESCRIPTION DECLARATION
@@ -56,9 +81,11 @@ def generate_launch_description():
     # ! PARAMETERS
     ld.add_action(mapping_config_file_param)
     ld.add_action(planning_config_file_param)
+    ld.add_action(control_config_file_param)
 
     # ! NODES
     ld.add_action(mapping_node)
     ld.add_action(planning_node)
+    ld.add_action(control_node)
 
     return ld

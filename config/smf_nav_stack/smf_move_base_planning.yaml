@@ -16,8 +16,9 @@ smf_move_base_planner:
     optimization_objective: SocialHeatmap #PathLength, SocialHeatmap
     local_optimization_objective: SocialComfort
     motion_cost_interpolation: False
-    xy_goal_tolerance: 0.1
+    xy_goal_tolerance: 0.3
     local_xy_goal_tolerance: 1.0
+    yaw_goal_tolerance: 0.3
     visualize_tree: False
     global_time_percent: 10.0
 
