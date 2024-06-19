@@ -1,7 +1,9 @@
 from launch import LaunchDescription
 from launch_ros.substitutions import FindPackageShare
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.actions import IncludeLaunchDescription
+from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
+from launch_ros.actions import Node
+from launch.substitutions import LaunchConfiguration
 
 
 def generate_launch_description():
@@ -15,6 +17,35 @@ def generate_launch_description():
     )
     social_nav_benchmark_dir = FindPackageShare(package="social_nav_benchmark").find(
         "social_nav_benchmark"
+    )
+
+    # ! PARAMETERS
+
+    x_goal_param = DeclareLaunchArgument(
+        "x_goal",
+        default_value="0.0",
+        description="X goal to request.",
+    )
+
+    y_goal_param = DeclareLaunchArgument(
+        "y_goal",
+        default_value="0.0",
+        description="Y goal to request.",
+    )
+
+    # ! NODES
+
+    smf_requester_node = Node(
+        package="social_nav_benchmark",
+        executable="smf_nav_stack_requester",
+        name="smf_nav_stack_requester",
+        output="screen",
+        parameters=[
+            {
+                "x_goal": LaunchConfiguration("x_goal"),
+                "y_goal": LaunchConfiguration("y_goal"),
+            }
+        ],
     )
 
     # ! EXTERNAL LAUNCH FILES
@@ -46,6 +77,11 @@ def generate_launch_description():
 
     # ! LAUNCH DESCRIPTION DECLARATION
     ld = LaunchDescription()
+
+    ld.add_action(x_goal_param)
+    ld.add_action(y_goal_param)
+
+    ld.add_action(smf_requester_node)
 
     # ! LAUNCH FILES
     ld.add_action(scenario_sim_launch)
