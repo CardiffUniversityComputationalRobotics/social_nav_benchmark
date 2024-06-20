@@ -7,18 +7,35 @@ import yaml
 import rclpy
 from rclpy.node import Node
 from rclpy.parameter import Parameter
-from std_msgs.msg import String
+from std_msgs.msg import String, Bool
 from builtin_interfaces.msg import Time
-from some_msgs_pkg.msg import Goto2DActionResult
+
+import rclpy
+from rclpy.node import Node
+import launch
+import launch.actions
+import launch_ros.actions
+from launch import LaunchService
+import threading
+import time
+from launch import LaunchDescription
+from launch_ros.substitutions import FindPackageShare
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
+from launch_ros.actions import Node
+from launch.substitutions import LaunchConfiguration
+
 
 # ! configurations of robot and visualization
 # ==========================================
 gazebo_gui = False
-rviz_gui = False
-robot = "stretch"
+rviz_gui = True
+robot = "reachy"
 # ==========================================
 
 versions_list = ["bookstore", "small_warehouse", "small_house", "office"]
+
+versions_list = ["small_house"]
 
 version_choice = random.choice(versions_list)
 
@@ -37,7 +54,7 @@ small_warehouse_positions = [
 small_house_positions = [
     [7.36, -2.11],
     [-0.29, 2.71],
-    [-7.82, 0],
+    [-7.82, 0.0],
     [-8.1, -2.86],
     [-1.66, -3.89],
 ]
@@ -67,43 +84,61 @@ elif version_choice == "office":
     goal_position = random.choice(office_positions)
 
 
-class NavStackLauncher(Node):
-    def __init__(self):
-        super().__init__("nav_stack_launcher")
-        self.declare_parameter("max_test_time", 400)
-        self.goal_reached = False
+rclpy.init()
 
-        # Subscriber for goal reached
-        self.subscriber = self.create_subscription(
-            Goto2DActionResult, "/smf_goto_action/result", self.goal_reached_callback, 1
-        )
+social_nav_benchmark_dir = FindPackageShare(package="social_nav_benchmark").find(
+    "social_nav_benchmark"
+)
 
-        # Parameters
-        self.max_test_time = (
-            self.get_parameter("max_test_time").get_parameter_value().integer_value
-        )
+launch_test = IncludeLaunchDescription(
+    PythonLaunchDescriptionSource(
+        [social_nav_benchmark_dir, "/launch/", "smf_nav_stack_test.launch.py"]
+    ),
+    launch_arguments={
+        "version": version_choice,
+        "x_pose": start_position[0],
+        "y_pose": start_position[1],
+        "x_goal": goal_position[0],
+        "y_goal": goal_position[0],
+        "rviz_gui": rviz_gui,
+        "gazebo_gui": gazebo_gui,
+    }.items(),
+)
 
-    def goal_reached_callback(self, msg):
-        if msg.result.success:
-            self.goal_reached = True
+# launch_cmd = f"ros2 launch {launch_file} version:={version_choice} x_pos:={start_position[0]} y_pos:={start_position[1]} x_goal:={goal_position[0]} y_goal:={goal_position[1]} robot:={robot} rviz_gui:={rviz_gui} gazebo_gui:={gazebo_gui}"
 
-    def run_launch(self):
-        launch_file = os.path.join(
-            os.getenv("ROS_PACKAGE_PATH"),
-            "social_nav_benchmark",
-            "launch",
-            "smf_nav_stack",
-            "smf_nav_stack_test.launch",
-        )
 
-        launch_cmd = f"ros2 launch {launch_file} version:={version_choice} x_pos:={start_position[0]} y_pos:={start_position[1]} x_goal:={goal_position[0]} y_goal:={goal_position[1]} robot:={robot} rviz_gui:={rviz_gui} gazebo_gui:={gazebo_gui}"
-        os.system(launch_cmd)
+self.declare_parameter("max_test_time", 400)
+self.goal_reached = False
 
-        current_time = 0
-        while current_time < self.max_test_time and not self.goal_reached:
-            time.sleep(1)
-            current_time += 1
+# Subscriber for goal reached
+self.subscriber = self.create_subscription(
+    Bool, "/goal_reached", self.goal_reached_callback, 1
+)
 
+# Parameters
+self.max_test_time = (
+    self.get_parameter("max_test_time").get_parameter_value().integer_value
+)
+
+self.timer = self.create_timer(1, self.check_callback)
+
+self.current_time = 0
+
+
+def goal_reached_callback(self, msg):
+    if msg.data:
+        self.goal_reached = True
+
+
+def check_callback(self):
+    self.get_logger().warning("checking")
+    if self.current_time < self.max_test_time and not self.goal_reached:
+        time.sleep(1)
+        self.current_time += 1
+    else:
+        self.get_logger().warning("DESTROYING EVERYTHING")
+        rclpy.shutdown()
         os.system("ros2 lifecycle set /smf_nav_stack shutdown")
 
 
@@ -111,6 +146,7 @@ def main(args=None):
     rclpy.init(args=args)
     node = NavStackLauncher()
     node.run_launch()
+    rclpy.spin(node)
     rclpy.shutdown()
 
 
