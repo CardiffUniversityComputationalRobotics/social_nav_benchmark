@@ -1,30 +1,15 @@
-# precomputing of version and start goal
-
-import random
-import os
 import time
-import yaml
-import rclpy
-from rclpy.node import Node
-from rclpy.parameter import Parameter
-from std_msgs.msg import String, Bool
-from builtin_interfaces.msg import Time
-
-import rclpy
-from rclpy.node import Node
-import launch
-import launch.actions
-import launch_ros.actions
-from launch import LaunchService
 import threading
-import time
-from launch import LaunchDescription
-from launch_ros.substitutions import FindPackageShare
+from launch import LaunchService
+from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
-from launch_ros.actions import Node
-from launch.substitutions import LaunchConfiguration
+import rclpy
+import random
+from std_msgs.msg import Bool
+from launch_ros.substitutions import FindPackageShare
+from launch.actions import IncludeLaunchDescription
 
+import sys
 
 # ! configurations of robot and visualization
 # ==========================================
@@ -84,71 +69,85 @@ elif version_choice == "office":
     goal_position = random.choice(office_positions)
 
 
-rclpy.init()
+class ROS2LaunchManager:
+    def __init__(self, launch_file_name, max_test_time=10):
 
-social_nav_benchmark_dir = FindPackageShare(package="social_nav_benchmark").find(
-    "social_nav_benchmark"
-)
+        rclpy.init()
 
-launch_test = IncludeLaunchDescription(
-    PythonLaunchDescriptionSource(
-        [social_nav_benchmark_dir, "/launch/", "smf_nav_stack_test.launch.py"]
-    ),
-    launch_arguments={
-        "version": version_choice,
-        "x_pose": start_position[0],
-        "y_pose": start_position[1],
-        "x_goal": goal_position[0],
-        "y_goal": goal_position[0],
-        "rviz_gui": rviz_gui,
-        "gazebo_gui": gazebo_gui,
-    }.items(),
-)
+        self.launch_file_name = launch_file_name
+        self.max_test_time = max_test_time
+        self.launch_service = LaunchService()
+        self.shutdown_thread = None
 
-# launch_cmd = f"ros2 launch {launch_file} version:={version_choice} x_pos:={start_position[0]} y_pos:={start_position[1]} x_goal:={goal_position[0]} y_goal:={goal_position[1]} robot:={robot} rviz_gui:={rviz_gui} gazebo_gui:={gazebo_gui}"
+        self.current_time = 0
+        self.goal_reached = False
 
+        self.social_nav_benchmark_dir = FindPackageShare(
+            package="social_nav_benchmark"
+        ).find("social_nav_benchmark")
 
-self.declare_parameter("max_test_time", 400)
-self.goal_reached = False
+        # node
+        self.node = rclpy.create_node("test_launch_manager")
 
-# Subscriber for goal reached
-self.subscriber = self.create_subscription(
-    Bool, "/goal_reached", self.goal_reached_callback, 1
-)
+        self.subscriber = self.node.create_subscription(
+            Bool, "/goal_reached", self.goal_reached_callback, 1
+        )
 
-# Parameters
-self.max_test_time = (
-    self.get_parameter("max_test_time").get_parameter_value().integer_value
-)
+    def goal_reached_callback(self, msg):
+        if msg.data:
+            self.goal_reached = True
 
-self.timer = self.create_timer(1, self.check_callback)
+    def setup_launch(self):
+        # Create the launch description from the launch file
+        launch_description = IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(
+                self.social_nav_benchmark_dir + "/launch/" + self.launch_file_name
+            ),
+            launch_arguments={
+                "version": str(version_choice),
+                "x_pose": str(start_position[0]),
+                "y_pose": str(start_position[1]),
+                "x_goal": str(goal_position[0]),
+                "y_goal": str(goal_position[1]),
+                "use_rviz": str(rviz_gui),
+                "use_gazebo_gui": str(gazebo_gui),
+            }.items(),
+        )
+        # Include the launch description in the launch service
+        self.launch_service.include_launch_description(launch_description)
 
-self.current_time = 0
+    def timed_shutdown(self):
+        while self.current_time < self.max_test_time and not self.goal_reached:
+            time.sleep(1)
+            self.current_time += 1
+            print(self.current_time)
+        self.launch_service.shutdown()
+        sys.exit()
 
+    def run(self):
+        # Setup the launch
+        self.setup_launch()
 
-def goal_reached_callback(self, msg):
-    if msg.data:
-        self.goal_reached = True
+        # Start the timed shutdown in a separate thread
+        self.shutdown_thread = threading.Thread(target=self.timed_shutdown)
+        self.shutdown_thread.start()
 
+        # Run the launch service (this must be in the main thread)
+        self.launch_service.run()
 
-def check_callback(self):
-    self.get_logger().warning("checking")
-    if self.current_time < self.max_test_time and not self.goal_reached:
-        time.sleep(1)
-        self.current_time += 1
-    else:
-        self.get_logger().warning("DESTROYING EVERYTHING")
-        rclpy.shutdown()
-        os.system("ros2 lifecycle set /smf_nav_stack shutdown")
+        # Ensure the shutdown thread completes
+        self.shutdown_thread.join()
 
-
-def main(args=None):
-    rclpy.init(args=args)
-    node = NavStackLauncher()
-    node.run_launch()
-    rclpy.spin(node)
-    rclpy.shutdown()
+        rclpy.spin(self.node)
+        sys.exit()
 
 
 if __name__ == "__main__":
-    main()
+    # Path to the launch file
+    launch_file_name = "/smf_nav_stack/smf_nav_stack_test.launch.py"
+
+    # Create an instance of the ROS2LaunchManager
+    manager = ROS2LaunchManager(launch_file_name, max_test_time=60)
+
+    # Run the launch file and manage the lifecycle
+    manager.run()
