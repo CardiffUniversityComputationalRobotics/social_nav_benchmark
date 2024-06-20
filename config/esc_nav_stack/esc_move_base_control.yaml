@@ -1,9 +1,13 @@
-# Control parameters
-max_vel: 0.3
-min_vel: 0.05
-max_turn_rate: 0.6
-min_turn_rate: 0.05
-controller_hz: 100.0
-control_path_topic: /esc_move_base_planner/esc_move_base_solution_path
-control_output_topic: /stretch_diff_drive_controller/cmd_vel
-odometry_topic: /ground_truth
+esc_move_base_controller:
+  ros__parameters:
+    # Control parameters
+    max_vel: 0.3
+    min_vel: 0.05
+    max_turn_rate: 0.6
+    min_turn_rate: 0.05
+    controller_hz: 100.0
+    control_path_topic: /esc_move_base_planner/solution_path
+    control_output_topic: /cmd_vel
+    odometry_topic: /odom
+    xy_goal_tolerance: 0.2
+    yaw_goal_tolerance: 0.2

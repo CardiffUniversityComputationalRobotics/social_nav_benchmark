@@ -1,34 +1,36 @@
-# Path planning parameters
-world_frame: map
-planner_name: RRTstar # RRT, RRTstar
-planning_bounds_x: [-50.0, 50.0] # [x_min, x_max]
-planning_bounds_y: [-50.0, 50.0] # [y_min, y_max]
-dynamic_bounds: True # the bounds of the planner will change according to the start and goal configurations
-start_state: [0.0, 0.0, 0.0] # [X, Y, Yaw]
-goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
-timer_period: 1.0
-solving_time: 0.5
-opport_collision_check: True
-reuse_last_best_solution: True
-optimization_objective: ExtendedSocialComfort #PathLength, ExtendedSocialComfort
-motion_cost_interpolation: False
-xy_goal_tolerance: 0.2
-yaw_goal_tolerance: 0.3
-visualize_tree: False
+esc_move_base_planner:
+  ros__parameters:
+    # Path planning parameters
+    world_frame: map
+    planner_name: RRTstar # RRT, RRTstar
+    planning_bounds_x: [-50.0, 50.0] # [x_min, x_max]
+    planning_bounds_y: [-50.0, 50.0] # [y_min, y_max]
+    dynamic_bounds: True # the bounds of the planner will change according to the start and goal configurations
+    start_state: [0.0, 0.0, 0.0] # [X, Y, Yaw]
+    goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
+    timer_period: 1.0
+    solving_time: 0.5
+    opport_collision_check: True
+    reuse_last_best_solution: True
+    optimization_objective: ExtendedSocialComfort #PathLength, ExtendedSocialComfort
+    motion_cost_interpolation: False
+    xy_goal_tolerance: 0.2
+    yaw_goal_tolerance: 0.3
+    visualize_tree: True
 
-turning_radius: 0.4
+    turning_radius: 0.4
 
-# Collision checking
-grid_map_service: "/esc_move_base_mapping/get_grid_map"
-robot_base_radius: 0.35
+    # Collision checking
+    grid_map_service: "/get_grid_map"
+    robot_base_radius: 0.35
 
-control_active_topic: "/control_active_topic"
+    control_active_topic: "/control_active_topic"
 
-odometry_topic: /ground_truth
-query_goal_topic: /esc_move_base_planner/query_goal
-solution_path_topic: /esc_move_base_planner/solution_path
+    odometry_topic: /odom
+    query_goal_topic: /esc_move_base_planner/query_goal
+    solution_path_topic: /esc_move_base_planner/solution_path
 
-goto_action: /esc_goto_action
+    goto_action: /esc_goto_action
 
-# Social agents data topics
-social_agents_topic: /esc_move_base_mapping/relevant_agents
+    # Social agents data topics
+    social_agents_topic: /esc_move_base_mapping/relevant_agents

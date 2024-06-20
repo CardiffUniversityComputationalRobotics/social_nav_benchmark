@@ -73,6 +73,7 @@ def generate_launch_description():
         output="screen",
         parameters=[LaunchConfiguration("planning_config_file")],
         on_exit=Shutdown(),
+        emulate_tty=True,
     )
 
     control_node = Node(
@@ -103,8 +104,8 @@ def generate_launch_description():
 
     # ! NODES
     ld.add_action(mapping_node)
-    # ld.add_action(planning_node)
-    # ld.add_action(control_node)
+    ld.add_action(planning_node)
+    ld.add_action(control_node)
     ld.add_action(grid_map_viz_node)
 
     return ld

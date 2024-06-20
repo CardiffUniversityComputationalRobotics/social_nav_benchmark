@@ -1,50 +1,57 @@
-#! /usr/bin/env python3
-
-import rospy
-import actionlib
+import rclpy
+from rclpy.node import Node
 import time
-from esc_move_base_msgs.msg import Goto2DAction, Goto2DGoal
 from sensor_msgs.msg import PointCloud2
 from std_msgs.msg import Bool
+from geometry_msgs.msg import PoseStamped
 
 
-def esc_nav_stack_client():
+class EscNavStackClient(Node):
+    def __init__(self):
+        super().__init__("esc_nav_stack_client_py")
 
-    time.sleep(10)
-    client = actionlib.SimpleActionClient("/esc_goto_action", Goto2DAction)
+        self.goal_av_pub = self.create_publisher(Bool, "/goal_available", 10)
+        self.goal_controller = self.create_publisher(
+            PoseStamped, "/esc_move_base_planner/query_goal", 10
+        )
 
-    goal_av_pub = rospy.Publisher("/goal_available", Bool, queue_size=1)
+        self.declare_parameter("x_goal", 0.0)
+        self.declare_parameter("y_goal", 0.0)
 
-    # Waits until the action server has started up and started
-    # listening for goals.
-    client.wait_for_server()
+    def send_goal(self):
+        x_goal = self.get_parameter("x_goal").get_parameter_value().double_value
+        y_goal = self.get_parameter("y_goal").get_parameter_value().double_value
 
-    # Creates a goal to send to the action server.
-    goal = Goto2DGoal()
+        pose_msg = PoseStamped()
+        pose_msg.pose.position.x = x_goal
+        pose_msg.pose.position.y = y_goal
+        pose_msg.pose.orientation.w = 1.0
 
-    x_goal = rospy.get_param("~x_goal", "0")
-    y_goal = rospy.get_param("~y_goal", "0")
+        self.goal_controller.publish(pose_msg)
+        self.goal_av_pub.publish(Bool(data=True))
 
-    goal.goal.x = float(x_goal)
-    goal.goal.y = float(y_goal)
 
-    # Sends the goal to the action server.
-    client.send_goal(goal)
-    goal_av_pub.publish(True)
+def main(args=None):
+    rclpy.init(args=args)
 
-    # Waits for the server to finish performing the action.
-    client.wait_for_result()
+    node = EscNavStackClient()
 
-    # Prints out the result of executing the action
-    return client.get_result()  # A FibonacciResult
+    time.sleep(20)
+
+    rclpy.spin_once(
+        node, timeout_sec=0.1
+    )  # Ensure the subscription callback is processed at least once
+
+    node.send_goal()
+
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+
+    node.destroy_node()
+    rclpy.shutdown()
 
 
 if __name__ == "__main__":
-    try:
-        # Initializes a rospy node so that the SimpleActionClient can
-        # publish and subscribe over ROS.
-        rospy.init_node("esc_nav_stack_client_py")
-        rospy.wait_for_message("/camera/depth/color/points", PointCloud2)
-        result = esc_nav_stack_client()
-    except rospy.ROSInterruptException:
-        print("program interrupted before completion")
+    main()

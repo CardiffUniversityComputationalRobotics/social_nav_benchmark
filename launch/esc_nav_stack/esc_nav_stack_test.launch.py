@@ -81,7 +81,7 @@ def generate_launch_description():
     ld.add_action(x_goal_param)
     ld.add_action(y_goal_param)
 
-    # ld.add_action(esc_requester_node)
+    ld.add_action(esc_requester_node)
 
     # ! LAUNCH FILES
     ld.add_action(scenario_sim_launch)
