@@ -73,6 +73,7 @@ def generate_launch_description():
         output="screen",
         parameters=[LaunchConfiguration("planning_config_file")],
         on_exit=Shutdown(),
+        emulate_tty=True,
     )
 
     control_node = Node(
