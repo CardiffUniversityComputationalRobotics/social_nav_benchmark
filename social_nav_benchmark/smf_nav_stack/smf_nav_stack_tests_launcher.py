@@ -121,7 +121,10 @@ class ROS2LaunchManager:
             time.sleep(1)
             self.current_time += 1
             print(self.current_time)
+            rclpy.spin_once(self.node)
         self.launch_service.shutdown()
+        self.node.get_logger().warning("Finishing test")
+        rclpy.shutdown()
         sys.exit()
 
     def run(self):
@@ -138,16 +141,13 @@ class ROS2LaunchManager:
         # Ensure the shutdown thread completes
         self.shutdown_thread.join()
 
-        rclpy.spin(self.node)
-        sys.exit()
-
 
 if __name__ == "__main__":
     # Path to the launch file
     launch_file_name = "/smf_nav_stack/smf_nav_stack_test.launch.py"
 
     # Create an instance of the ROS2LaunchManager
-    manager = ROS2LaunchManager(launch_file_name, max_test_time=60)
+    manager = ROS2LaunchManager(launch_file_name, max_test_time=300)
 
     # Run the launch file and manage the lifecycle
     manager.run()
