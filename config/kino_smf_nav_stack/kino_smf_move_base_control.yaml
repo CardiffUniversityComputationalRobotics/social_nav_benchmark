@@ -1,11 +1,13 @@
-# Control parameters
-# SST vel params
-max_trans_vel: 0.25
-max_rot_vel: 1.0
+kino_smf_move_base_controller:
+  ros__parameters:
+    # Control parameters
+    # SST vel params
+    max_trans_vel: 0.25
+    max_rot_vel: 1.0
 
-query_goal_topic: /kino_smf_move_base_planner/query_goal
-control_path_topic: /kino_smf_move_base_planner/path
-control_output_topic: /stretch_diff_drive_controller/cmd_vel
-# control_output_topic: /pepper/cmd_vel
-robot_frame: "base_footprint"
-sweep_motion_topic: /kino_smf_move_base_planner/sweep_motion
+    query_goal_topic: /kino_smf_move_base_planner/query_goal
+    control_path_topic: /kino_smf_move_base_planner/path
+    control_output_topic: /stretch_diff_drive_controller/cmd_vel
+    # control_output_topic: /pepper/cmd_vel
+    robot_frame: "base_footprint"
+    sweep_motion_topic: /kino_smf_move_base_planner/sweep_motion
