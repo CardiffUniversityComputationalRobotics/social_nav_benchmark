@@ -11,18 +11,18 @@ kino_smf_move_base_mapper:
     offline_octomap_path: ""
     # offline_octomap_path: "/home/sasm/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
     visualize_free_space: True
-    mapping_max_range: 8
+    mapping_max_range: 8.0
     odometry_topic: "/odom"
     # odometry_topic: "/pepper/odom_groundtruth"
 
     min_z_pc: 0.1
     max_z_pc: 1.15
 
-    rviz_timer: 2 # 0.0 if no visualization
+    rviz_timer: 2.0 # 0.0 if no visualization
 
     minimum_range: 0.3 # -1 if no filtering is required
     laser_scan_topic: "/scan"
-    laser_scan_frame: "/laser"
+    laser_scan_frame: "lidar_link"
 
     point_cloud_topic: "/depth_camera/depth/points"
     point_cloud_frame: "depth_camera_optical"
@@ -32,11 +32,11 @@ kino_smf_move_base_mapper:
     social_agent_radius: 0.4
 
     social_relevance_validity_checking: True
-    robot_distance_view_max: 8
-    robot_distance_view_min: 4
+    robot_distance_view_max: 8.0
+    robot_distance_view_min: 4.0
     robot_angle_view: 3.1
     robot_velocity_threshold: 0.5
 
     social_heatmap_decay_factor: 0.1
 
-    social_comfort_amplitude: 30
+    social_comfort_amplitude: 30.0

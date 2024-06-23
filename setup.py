@@ -29,6 +29,15 @@ setup(
             os.path.join("share", package_name, "config", "esc_nav_stack"),
             glob(os.path.join("config/esc_nav_stack", "*.yaml")),
         ),
+        # ! KINO SMF PLANNER
+        (
+            os.path.join("share", package_name, "launch", "kino_smf_nav_stack"),
+            glob(os.path.join("launch/kino_smf_nav_stack", "*.launch.py")),
+        ),
+        (
+            os.path.join("share", package_name, "config", "kino_smf_nav_stack"),
+            glob(os.path.join("config/kino_smf_nav_stack", "*.yaml")),
+        ),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
