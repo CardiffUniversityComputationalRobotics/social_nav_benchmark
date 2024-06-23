@@ -1,6 +1,0 @@
-<?xml version="1.0"?>
-<launch>
-    <node pkg="grid_map_visualization" type="grid_map_visualization" name="grid_map_visualization" output="screen">
-        <rosparam command="load" file="$(find social_nav_benchmark)/config/kino_smf_nav_stack/grid_map_smf.yaml" />
-    </node>
-</launch>
