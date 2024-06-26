@@ -83,6 +83,7 @@ def generate_launch_description():
         output="screen",
         parameters=[LaunchConfiguration("control_config_file")],
         on_exit=Shutdown(),
+        emulate_tty=True,
     )
 
     grid_map_viz_node = Node(

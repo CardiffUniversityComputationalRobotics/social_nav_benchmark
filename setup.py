@@ -51,6 +51,7 @@ setup(
             "smf_nav_stack_requester = social_nav_benchmark.smf_nav_stack.smf_nav_stack_requester:main",
             "smf_nav_stack_tests_launcher = social_nav_benchmark.smf_nav_stack.smf_nav_stack_tests_launcher:main",
             "esc_nav_stack_requester = social_nav_benchmark.esc_nav_stack.esc_nav_stack_requester:main",
+            "kino_smf_nav_stack_requester = social_nav_benchmark.kino_smf_nav_stack.kino_smf_nav_stack_requester:main",
         ],
     },
 )
