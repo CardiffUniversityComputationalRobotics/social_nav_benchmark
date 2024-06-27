@@ -10,8 +10,8 @@ kino_smf_move_base_planner:
     dynamic_bounds: True # the bounds of the planner will change according to the start and goal configurations
     start_state: [0.0, 0.0, 0.0] # [X, Y, Yaw]
     goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
-    timer_period: 1.1
-    solving_time: 1.0
+    timer_period: 0.55
+    solving_time: 0.5
     opport_collision_check: True
     reuse_last_best_solution: True
     optimization_objective: SocialHeatmap #PathLength, SocialHeatmap
@@ -19,12 +19,12 @@ kino_smf_move_base_planner:
     motion_cost_interpolation: False
     xy_goal_tolerance: 0.1
     local_xy_goal_tolerance: 1.0
-    visualize_tree: False
+    visualize_tree: True
     global_time_percent: 10.0
 
     # SST vel params
     max_trans_vel: 1.0
-    max_rot_vel: 1.2
+    max_rot_vel: 0.6
 
     # Collision checking
     octomap_service: /octomap_binary
