@@ -23,8 +23,8 @@ kino_smf_move_base_planner:
     global_time_percent: 10.0
 
     # SST vel params
-    max_trans_vel: 1.0
-    max_rot_vel: 0.6
+    max_trans_vel: 0.4
+    max_rot_vel: 1.0
 
     # Collision checking
     octomap_service: /octomap_binary
