@@ -10,7 +10,7 @@ kino_smf_move_base_planner:
     dynamic_bounds: True # the bounds of the planner will change according to the start and goal configurations
     start_state: [0.0, 0.0, 0.0] # [X, Y, Yaw]
     goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
-    timer_period: 0.55
+    timer_period: 0.51
     solving_time: 0.5
     opport_collision_check: True
     reuse_last_best_solution: True
@@ -19,7 +19,7 @@ kino_smf_move_base_planner:
     motion_cost_interpolation: False
     xy_goal_tolerance: 0.1
     local_xy_goal_tolerance: 1.0
-    visualize_tree: True
+    visualize_tree: False
     global_time_percent: 10.0
 
     # SST vel params
@@ -37,7 +37,7 @@ kino_smf_move_base_planner:
 
     goto_action: /kino_smf_goto_action
 
-    local_path_range: 3.0
+    local_path_range: 4.0
     local_reuse_last_best_solution: True
     local_use_social_heatmap: False
     use_risk_zones: False
