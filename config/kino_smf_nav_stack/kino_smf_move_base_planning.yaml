@@ -23,12 +23,12 @@ kino_smf_move_base_planner:
     global_time_percent: 10.0
 
     # SST vel params
-    max_trans_vel: 0.4
+    max_trans_vel: 0.3
     max_rot_vel: 1.0
 
     # Collision checking
     octomap_service: /octomap_binary
-    robot_base_radius: 0.25
+    robot_base_radius: 0.35
 
     odometry_topic: /odom
     # odometry_topic: /pepper/odom_groundtruth
