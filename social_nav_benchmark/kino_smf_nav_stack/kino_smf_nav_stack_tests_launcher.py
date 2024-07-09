@@ -1,4 +1,3 @@
-import time
 import threading
 from launch import LaunchService
 from launch.actions import IncludeLaunchDescription
@@ -8,8 +7,9 @@ import random
 from std_msgs.msg import Bool
 from launch_ros.substitutions import FindPackageShare
 from launch.actions import IncludeLaunchDescription
-
+from rosgraph_msgs.msg import Clock
 import sys
+from rclpy.qos import QoSProfile
 
 # ! configurations of robot and visualization
 # ==========================================
@@ -20,7 +20,7 @@ robot = "reachy"
 
 versions_list = ["bookstore", "small_warehouse", "small_house", "office"]
 
-versions_list = ["small_house"]
+# versions_list = ["small_house"]
 
 version_choice = random.choice(versions_list)
 
@@ -89,13 +89,24 @@ class ROS2LaunchManager:
         # node
         self.node = rclpy.create_node("test_launch_manager")
 
-        self.subscriber = self.node.create_subscription(
+        self.goal_reached_sub = self.node.create_subscription(
             Bool, "/goal_reached", self.goal_reached_callback, 1
+        )
+
+        clock_qos_profile = QoSProfile(
+            reliability=rclpy.qos.ReliabilityPolicy.BEST_EFFORT, depth=1
+        )
+
+        self.clock_sub = self.node.create_subscription(
+            Clock, "/clock", self.clock_callback, clock_qos_profile
         )
 
     def goal_reached_callback(self, msg):
         if msg.data:
             self.goal_reached = True
+
+    def clock_callback(self, msg):
+        self.current_time = msg.clock.sec
 
     def setup_launch(self):
         # Create the launch description from the launch file
@@ -118,9 +129,6 @@ class ROS2LaunchManager:
 
     def timed_shutdown(self):
         while self.current_time < self.max_test_time and not self.goal_reached:
-            time.sleep(1)
-            self.current_time += 1
-            print(self.current_time)
             rclpy.spin_once(self.node)
         self.launch_service.shutdown()
         self.node.get_logger().warning("Finishing test")
@@ -147,7 +155,7 @@ if __name__ == "__main__":
     launch_file_name = "/kino_smf_nav_stack/kino_smf_nav_stack_test.launch.py"
 
     # Create an instance of the ROS2LaunchManager
-    manager = ROS2LaunchManager(launch_file_name, max_test_time=300)
+    manager = ROS2LaunchManager(launch_file_name, max_test_time=400)
 
     # Run the launch file and manage the lifecycle
     manager.run()
