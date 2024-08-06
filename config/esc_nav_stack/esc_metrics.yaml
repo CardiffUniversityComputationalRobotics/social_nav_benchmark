@@ -22,7 +22,7 @@ metrics_recorder_node:
     #! saving files config
     csv_dir: "/home/sasm/ros/humble/system/src/social_nav_benchmark/results"
     approach_name: "esc_planner"
-    csv_name: "new_test.csv"
+    csv_name: "06_08_2024.csv"
 
     max_test_time: 500
 
