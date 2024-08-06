@@ -1,7 +1,7 @@
 esc_move_base_mapper:
   ros__parameters:
     # Mapping
-    resolution: 0.15
+    resolution: 0.1
     map_frame: "map"
     fixed_frame: "odom"
     robot_frame: "base_footprint"
@@ -27,6 +27,6 @@ esc_move_base_mapper:
     robot_distance_view_max: 8.0
     robot_distance_view_min: 4.0
     robot_angle_view: 3.1
-    robot_velocity_threshold: 0.5
+    robot_velocity_threshold: 0.3
 
     social_comfort_amplitude: 30.0

@@ -8,7 +8,7 @@ esc_move_base_planner:
     dynamic_bounds: True # the bounds of the planner will change according to the start and goal configurations
     start_state: [0.0, 0.0, 0.0] # [X, Y, Yaw]
     goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
-    timer_period: 1.0
+    timer_period: 0.51
     solving_time: 0.5
     opport_collision_check: True
     reuse_last_best_solution: True
@@ -16,7 +16,7 @@ esc_move_base_planner:
     motion_cost_interpolation: False
     xy_goal_tolerance: 0.2
     yaw_goal_tolerance: 0.3
-    visualize_tree: True
+    visualize_tree: False
 
     turning_radius: 0.4
 

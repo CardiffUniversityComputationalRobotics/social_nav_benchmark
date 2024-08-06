@@ -48,9 +48,12 @@ setup(
     tests_require=["pytest"],
     entry_points={
         "console_scripts": [
+            # ! SMF PLANNER
             "smf_nav_stack_requester = social_nav_benchmark.smf_nav_stack.smf_nav_stack_requester:main",
             "smf_nav_stack_tests_launcher = social_nav_benchmark.smf_nav_stack.smf_nav_stack_tests_launcher:main",
+            # ! ESC PLANNER
             "esc_nav_stack_requester = social_nav_benchmark.esc_nav_stack.esc_nav_stack_requester:main",
+            "esc_nav_stack_tests_launcher = social_nav_benchmark.esc_nav_stack.esc_nav_stack_tests_launcher:main",
             "kino_smf_nav_stack_requester = social_nav_benchmark.kino_smf_nav_stack.kino_smf_nav_stack_requester:main",
         ],
     },

@@ -13,7 +13,7 @@ metrics_recorder_node:
     #! robot and agents params
     robot_radius: 0.25
     robot_height: 1.0
-    agent_radius: 0.3
+    agent_radius: 0.35
 
     # ! measuring characteristics
     measure_rate: 10.0
@@ -39,4 +39,4 @@ collision_counter_node:
     #! robot and agents params
     robot_radius: 0.25
     robot_height: 1.0
-    agent_radius: 0.3
+    agent_radius: 0.35

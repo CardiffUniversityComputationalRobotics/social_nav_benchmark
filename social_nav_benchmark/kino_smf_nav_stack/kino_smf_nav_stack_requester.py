@@ -36,7 +36,7 @@ def main(args=None):
 
     node = KinoSmfNavStackClient()
 
-    time.sleep(30)
+    time.sleep(20)
 
     rclpy.spin_once(
         node, timeout_sec=0.1
