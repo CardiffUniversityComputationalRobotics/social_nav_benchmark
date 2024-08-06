@@ -1,64 +1,85 @@
-#! /usr/bin/env python3
-
-import rospy
-import actionlib
+import rclpy
 import time
-from sfm_diff_drive.msg import SFMDriveAction, SFMDriveGoal
-from sensor_msgs.msg import PointCloud2
-from move_base_msgs.msg import MoveBaseAction, MoveBaseGoal
+from rclpy.node import Node
+from rclpy.action import ActionClient
+from sfm_diff_drive.action import SFMDrive
+from nav2_msgs.action import NavigateToPose
 from std_msgs.msg import Bool
+from sensor_msgs.msg import PointCloud2
 
 
-def sfm_drive_client():
+class SFMDriveClient(Node):
 
-    time.sleep(10)
-    sfm_client = actionlib.SimpleActionClient("sfm_drive_node", SFMDriveAction)
+    def __init__(self):
+        super().__init__("sfm_drive_client")
 
-    dwa_client = actionlib.SimpleActionClient("move_base", MoveBaseAction)
-    goal_av_pub = rospy.Publisher("/goal_available", Bool, queue_size=1)
+        self.sfm_client = ActionClient(self, SFMDrive, "sfm_drive_node")
+        self.dwb_client = ActionClient(self, NavigateToPose, "navigate_to_pose")
+        self.goal_av_pub = self.create_publisher(Bool, "/goal_available", 10)
 
-    sfm_client.wait_for_server()
+        self.declare_parameter("x_goal", "0")
+        self.declare_parameter("y_goal", "0")
 
-    x_goal = rospy.get_param("~x_goal", "0")
-    y_goal = rospy.get_param("~y_goal", "0")
+    def send_goals(self):
+        time.sleep(10)  # Sleep for 10 seconds to wait for other nodes to initialize
 
-    dwa_client.wait_for_server()
+        x_goal = self.get_parameter("x_goal").get_parameter_value().string_value
+        y_goal = self.get_parameter("y_goal").get_parameter_value().string_value
 
-    dwa_goal = MoveBaseGoal()
-    dwa_goal.target_pose.header.frame_id = "map"
-    dwa_goal.target_pose.header.stamp = rospy.Time.now()
-    dwa_goal.target_pose.pose.position.x = float(x_goal)
-    dwa_goal.target_pose.pose.position.y = float(y_goal)
-    dwa_goal.target_pose.pose.orientation.w = 1.0
+        self.sfm_client.wait_for_server()
+        self.dwb_client.wait_for_server()
 
-    dwa_client.send_goal(dwa_goal)
-    time.sleep(3)
+        dwb_goal = NavigateToPose.Goal()
+        dwb_goal.pose.header.frame_id = "map"
+        dwb_goal.pose.header.stamp = self.get_clock().now().to_msg()
+        dwb_goal.pose.pose.position.x = float(x_goal)
+        dwb_goal.pose.pose.position.y = float(y_goal)
+        dwb_goal.pose.pose.orientation.w = 1.0
 
-    goal = SFMDriveGoal()
+        self.dwb_client.send_goal(dwb_goal)
+        time.sleep(3)
 
-    goal.goal.x = float(x_goal)
-    goal.goal.y = float(y_goal)
+        sfm_goal = SFMDrive.Goal()
+        sfm_goal.goal.x = float(x_goal)
+        sfm_goal.goal.y = float(y_goal)
 
-    sfm_client.send_goal(goal)
-    goal_av_pub.publish(True)
+        self.sfm_client.send_goal(sfm_goal)
+        self.goal_av_pub.publish(Bool(data=True))
 
-    while True:
-        dwa_client.send_goal(dwa_goal)
-        rospy.sleep(0.5)
+        while True:
+            self.dwb_client.send_goal(dwb_goal)
+            time.sleep(0.5)
 
-    sfm_client.wait_for_result()
+        result = self.sfm_client.wait_for_result()
+        return result
 
-    # Prints out the result of executing the action
-    return sfm_client.get_result()  # A FibonacciResult
+    def main(self):
+        self.get_logger().info("Waiting for PointCloud2 message...")
+        self.create_subscription(
+            PointCloud2, "/camera/depth/color/points", self.pointcloud_callback, 10
+        )
+
+    def pointcloud_callback(self, msg):
+        self.get_logger().info(
+            "Received PointCloud2 message, starting to send goals..."
+        )
+        result = self.send_goals()
+        self.get_logger().info(f"Result: {result}")
+        self.destroy_node()
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    sfm_drive_client = SFMDriveClient()
+
+    try:
+        sfm_drive_client.main()
+        rclpy.spin(sfm_drive_client)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        rclpy.shutdown()
 
 
 if __name__ == "__main__":
-    try:
-        # Initializes a rospy node so that the SimpleActionClient can
-        # publish and subscribe over ROS.
-        rospy.init_node("sfm_drive_client_py")
-        time.sleep(10)
-        rospy.wait_for_message("/camera/depth/color/points", PointCloud2)
-        result = sfm_drive_client()
-    except rospy.ROSInterruptException:
-        print("program interrupted before completion")
+    main()

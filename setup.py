@@ -38,6 +38,15 @@ setup(
             os.path.join("share", package_name, "config", "kino_smf_nav_stack"),
             glob(os.path.join("config/kino_smf_nav_stack", "*.yaml")),
         ),
+        # ! SFM PLANNER
+        (
+            os.path.join("share", package_name, "launch", "sfm_nav_stack"),
+            glob(os.path.join("launch/sfm_nav_stack", "*.launch.py")),
+        ),
+        (
+            os.path.join("share", package_name, "config", "sfm_nav_stack"),
+            glob(os.path.join("config/sfm_nav_stack", "*.yaml")),
+        ),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
@@ -55,6 +64,9 @@ setup(
             "esc_nav_stack_requester = social_nav_benchmark.esc_nav_stack.esc_nav_stack_requester:main",
             "esc_nav_stack_tests_launcher = social_nav_benchmark.esc_nav_stack.esc_nav_stack_tests_launcher:main",
             "kino_smf_nav_stack_requester = social_nav_benchmark.kino_smf_nav_stack.kino_smf_nav_stack_requester:main",
+            # ! SFM PLANNER
+            "sfm_nav_stack_requester = social_nav_benchmark.sfm_nav_stack.sfm_nav_stack_requester:main",
+            "sfm_nav_stack_tests_launcher = social_nav_benchmark.sfm_nav_stack.sfm_nav_stack_tests_launcher:main",
         ],
     },
 )
