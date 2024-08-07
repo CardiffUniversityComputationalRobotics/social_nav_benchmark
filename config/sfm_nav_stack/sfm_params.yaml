@@ -1,17 +1,19 @@
-force_desired: 10
-force_obstacle: 5
-force_social: 24
-cmd_vel_topic: "/stretch_diff_drive_controller/cmd_vel"
-max_vel: 0.34
-max_vel_turn: 0.7
-omni_drive: False
+sfm_driver_server_node:
+  ros__parameters:
+    force_desired: 10.0
+    force_obstacle: 5.0
+    force_social: 20.0
+    cmd_vel_topic: "/cmd_vel"
+    max_vel: 0.34
+    max_vel_turn: 0.7
+    omni_drive: False
 
-social_agents_topic: "/pedsim_simulator/simulated_agents"
-odom_topic: "/ground_truth"
-map_topic: "/projected_map"
-laser_topic: "/scan"
+    social_agents_topic: "/pedsim_simulator/simulated_agents"
+    odom_topic: "/odom"
+    map_topic: "/obstacles"
+    laser_topic: "/scan"
 
-goal_path_topic: "/move_base/DWAPlannerROS/global_plan"
+    goal_path_topic: "/plan"
 # waypoints:
 #   [
 #     [6.55, 10.37],
