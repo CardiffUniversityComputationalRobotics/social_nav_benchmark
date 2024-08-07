@@ -14,7 +14,8 @@ from launch.actions import IncludeLaunchDescription
 def generate_launch_description():
 
     # ! PACKAGES DIR
-    social_nav_benchmark_dir = FindPackageShare(package="social_nav_benchmark").find(
+
+    social_nav_benchmark_dir = FindPackageShare("social_nav_benchmark").find(
         "social_nav_benchmark"
     )
 
@@ -24,7 +25,10 @@ def generate_launch_description():
 
     dwb_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            [social_nav_benchmark_dir, "/launch/navigation_launch.py"]
+            [
+                social_nav_benchmark_dir,
+                "/launch/dwb_nav_stack/dwb_nav_stack_drive.launch.py",
+            ]
         ),
     )
 

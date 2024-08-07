@@ -2,6 +2,7 @@ bt_navigator:
   ros__parameters:
     use_sim_time: False
     global_frame: map
+    map_topic: "/projected_map"
     robot_base_frame: base_link
     odom_topic: /odom
     default_bt_xml_filename: "navigate_w_replanning_and_recovery.xml"
@@ -133,6 +134,7 @@ local_costmap:
       update_frequency: 5.0
       publish_frequency: 2.0
       global_frame: odom
+      map_topic: "/projected_map"
       robot_base_frame: base_link
       use_sim_time: False
       rolling_window: true
@@ -191,6 +193,7 @@ global_costmap:
       update_frequency: 1.0
       publish_frequency: 1.0
       global_frame: map
+      map_topic: "/projected_map"
       robot_base_frame: base_footprint
       use_sim_time: True
       robot_radius: 0.25

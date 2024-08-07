@@ -21,13 +21,14 @@ def generate_launch_description():
 
     navigation_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            [nav2_bringup_dir, "/launch/navigation_launch.py"]
+            [social_nav_benchmark_dir, "/launch/dwb_nav_stack/navigation.launch.py"]
         ),
         launch_arguments={
             # "namespace": namespace,
             "use_sim_time": "true",
             # "autostart": autostart,
-            "params_file": social_nav_benchmark_dir + "/config/dwb_nav_params.yaml",
+            "params_file": social_nav_benchmark_dir
+            + "/config/dwb_nav_stack/dwb_nav_params.yaml",
             # "use_composition": use_composition,
             # "use_respawn": use_respawn,
             "container_name": "nav2_container",
@@ -37,14 +38,8 @@ def generate_launch_description():
     # ! LAUNCH DESCRIPTION DECLARATION
     ld = LaunchDescription()
 
-    # ld.add_action(x_goal_param)
-    # ld.add_action(y_goal_param)
-
     ld.add_action(navigation_launch)
 
     # ! LAUNCH FILES
-    # ld.add_action(scenario_sim_launch)
-    # ld.add_action(metrics_recorder_launch)
-    # ld.add_action(sfm_nav_stack_drive_launch)
 
     return ld

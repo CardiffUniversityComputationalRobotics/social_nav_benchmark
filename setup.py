@@ -47,6 +47,15 @@ setup(
             os.path.join("share", package_name, "config", "sfm_nav_stack"),
             glob(os.path.join("config/sfm_nav_stack", "*.yaml")),
         ),
+        # ! DWB PLANNER
+        (
+            os.path.join("share", package_name, "launch", "dwb_nav_stack"),
+            glob(os.path.join("launch/dwb_nav_stack", "*.launch.py")),
+        ),
+        (
+            os.path.join("share", package_name, "config", "dwb_nav_stack"),
+            glob(os.path.join("config/dwb_nav_stack", "*.yaml")),
+        ),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
