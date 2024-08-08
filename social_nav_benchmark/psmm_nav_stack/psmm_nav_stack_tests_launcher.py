@@ -1,21 +1,26 @@
-# precomputing of version and start goal
-
+import threading
+from launch import LaunchService
+from launch.actions import IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+import rclpy
 import random
-import rospkg
-
-rospack = rospkg.RosPack()
+from std_msgs.msg import Bool
+from launch_ros.substitutions import FindPackageShare
+from launch.actions import IncludeLaunchDescription
+from rosgraph_msgs.msg import Clock
+import sys
+from rclpy.qos import QoSProfile
 
 # ! configurations of robot and visualization
 # ==========================================
 gazebo_gui = False
 rviz_gui = True
-robot = "stretch"
+robot = "reachy"
 # ==========================================
 
+versions_list = ["bookstore", "small_warehouse", "small_house", "office"]
 
-# versions_list = ["bookstore", "small_warehouse", "small_house", "office", "museum"]
-
-versions_list = ["museum"]
+# versions_list = ["small_house"]
 
 version_choice = random.choice(versions_list)
 
@@ -24,7 +29,6 @@ goal_position = []
 
 # positions from each scenario
 bookstore_positions = [[-2.42, 4.8], [-6.6, -0.9], [5.39, 1.41], [4.19, -5.9]]
-
 small_warehouse_positions = [
     [0.9, 7.09],
     [-3.32, 8.55],
@@ -32,15 +36,13 @@ small_warehouse_positions = [
     [1.47, -8.55],
     [6.0, 2.09],
 ]
-
 small_house_positions = [
     [7.36, -2.11],
     [-0.29, 2.71],
-    [-7.82, 0],
+    [-7.82, 0.0],
     [-8.1, -2.86],
     [-1.66, -3.89],
 ]
-
 office_positions = [
     [17.23, 14.7],
     [0.0, 1.94],
@@ -49,184 +51,111 @@ office_positions = [
     [6.67, 10.79],
 ]
 
-museum_positions = [
-    [1.88, 0.66],
-    [0.1, -12.2],
-    [-10.8, -13.0],
-    [-25.2, -14.3],
-    [-34.4, -4.2],
-    [-34.4, 24.5],
-    [-25.4, 34.5],
-    [-11.6, 33.8],
-    [-0.4, 33.8],
-    [9.6, 36.0],
-    [3.4, 22.3],
-    [-10.4, 18.7],
-    [-10.8, 2.9],
-    [-17.9, 8.9],
-    [9.5, -15.3],
-    [-5.7, -4.0],
-    [-12.0, -2.2],
-    [-12.2, -10.0],
-    [-18.7, -2.3],
-    [-23.7, 2.2],
-    [-23.7, 17.1],
-    [-17.7, 23.8],
-    [-11.6, 23.8],
-    [-6.5, 23.8],
-    [-0.4, 23.8],
-    [1.0, 14.4],
-    [1.0, 8.9],
-    [-10.8, 8.9],
-    [-5.7, 8.9],
-    [8.0, 8.9],
-    [8.0, -6.8],
-    [5.0, -11.5],
-    [12.3, -11.5],
-    [8.0, 27.0],
-    [5.0, 30.5],
-    [12.6, 30.5],
-]
-
-
 if version_choice == "bookstore":
-    import scenario_modifier_bookstore
-
     start_position = random.choice(bookstore_positions)
     bookstore_positions.remove(start_position)
     goal_position = random.choice(bookstore_positions)
-
 elif version_choice == "small_warehouse":
-    import scenario_modifier_small_warehouse
-
     start_position = random.choice(small_warehouse_positions)
     small_warehouse_positions.remove(start_position)
     goal_position = random.choice(small_warehouse_positions)
-
 elif version_choice == "small_house":
-    import scenario_modifier_small_house
-
     start_position = random.choice(small_house_positions)
     small_house_positions.remove(start_position)
     goal_position = random.choice(small_house_positions)
-
 elif version_choice == "office":
-    import scenario_modifier_office
-
     start_position = random.choice(office_positions)
     office_positions.remove(start_position)
     goal_position = random.choice(office_positions)
 
-elif version_choice == "museum":
 
-    start_position = random.choice(museum_positions)
-    museum_positions.remove(start_position)
-    goal_position = random.choice(museum_positions)
+class ROS2LaunchManager:
+    def __init__(self, launch_file_name, max_test_time=10):
 
+        rclpy.init()
 
-# =================
+        self.launch_file_name = launch_file_name
+        self.max_test_time = max_test_time
+        self.launch_service = LaunchService()
+        self.shutdown_thread = None
 
-import time
-import roslaunch
-import rospy
-from psmm_drive.msg import PSMMDriveActionResult
-from rosgraph_msgs.msg import Clock
-from std_msgs.msg import Bool
+        self.current_time = 0
+        self.goal_reached = False
 
-PROCESS_GENERATE_RUNNING = True
+        self.social_nav_benchmark_dir = FindPackageShare(
+            package="social_nav_benchmark"
+        ).find("social_nav_benchmark")
 
+        # node
+        self.node = rclpy.create_node("test_launch_manager")
 
-class ProcessListener(roslaunch.pmon.ProcessListener):
-    """keeps track of the process from launch file"""
+        self.goal_reached_sub = self.node.create_subscription(
+            Bool, "/goal_reached", self.goal_reached_callback, 1
+        )
 
-    global PROCESS_GENERATE_RUNNING
+        clock_qos_profile = QoSProfile(
+            reliability=rclpy.qos.ReliabilityPolicy.BEST_EFFORT, depth=1
+        )
 
-    def process_died(self, name, exit_code):
-        global PROCESS_GENERATE_RUNNING
-        PROCESS_GENERATE_RUNNING = False
-        rospy.logwarn("%s died with code %s", name, exit_code)
+        self.clock_sub = self.node.create_subscription(
+            Clock, "/clock", self.clock_callback, clock_qos_profile
+        )
 
+    def goal_reached_callback(self, msg):
+        if msg.data:
+            self.goal_reached = True
 
-def init_launch(
-    launchfile,
-    process_listener,
-    version,
-    start_position,
-    goal_position,
-    robot,
-    rviz_gui,
-    gazebo_gui,
-):
-    """initiates launch file runs it"""
-    uuid = roslaunch.rlutil.get_or_generate_uuid(None, False)
-    roslaunch.configure_logging(uuid)
+    def clock_callback(self, msg):
+        self.current_time = msg.clock.sec
 
-    launch = roslaunch.parent.ROSLaunchParent(
-        uuid,
-        [
-            (
-                launchfile,
-                [
-                    "version:=" + version,
-                    "x_pos:=" + str(start_position[0]),
-                    "y_pos:=" + str(start_position[1]),
-                    "x_goal:=" + str(goal_position[0]),
-                    "y_goal:=" + str(goal_position[1]),
-                    "robot:=" + robot,
-                    "rviz_gui:=" + str(rviz_gui),
-                    "gazebo_gui:=" + str(gazebo_gui),
-                ],
-            )
-        ],
-        process_listeners=[process_listener],
-    )
-    return launch
+    def setup_launch(self):
+        # Create the launch description from the launch file
+        launch_description = IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(
+                self.social_nav_benchmark_dir + "/launch/" + self.launch_file_name
+            ),
+            launch_arguments={
+                "version": str(version_choice),
+                "x_pose": str(start_position[0]),
+                "y_pose": str(start_position[1]),
+                "x_goal": str(goal_position[0]),
+                "y_goal": str(goal_position[1]),
+                "use_rviz": str(rviz_gui),
+                "use_gazebo_gui": str(gazebo_gui),
+            }.items(),
+        )
+        # Include the launch description in the launch service
+        self.launch_service.include_launch_description(launch_description)
 
+    def timed_shutdown(self):
+        while self.current_time < self.max_test_time and not self.goal_reached:
+            rclpy.spin_once(self.node)
+        self.launch_service.shutdown()
+        self.node.get_logger().warning("Finishing test")
+        rclpy.shutdown()
+        sys.exit()
 
-rospy.init_node("psmm_nav_stack_tests_launcher")
+    def run(self):
+        # Setup the launch
+        self.setup_launch()
 
-LAUNCH_FILE = (
-    rospack.get_path("social_nav_benchmark")
-    + "/launch/psmm_nav_stack/psmm_nav_stack_test.launch"
-)
+        # Start the timed shutdown in a separate thread
+        self.shutdown_thread = threading.Thread(target=self.timed_shutdown)
+        self.shutdown_thread.start()
 
-launch = init_launch(
-    LAUNCH_FILE,
-    ProcessListener(),
-    version_choice,
-    start_position,
-    goal_position,
-    robot,
-    rviz_gui,
-    gazebo_gui,
-)
-launch.start()
+        # Run the launch service (this must be in the main thread)
+        self.launch_service.run()
 
-goal_reached = False
+        # Ensure the shutdown thread completes
+        self.shutdown_thread.join()
 
 
-def goal_reached_callback(msg):
-    global goal_reached
-    if msg.result.result == "waypoint reached":
-        goal_reached = True
+if __name__ == "__main__":
+    # Path to the launch file
+    launch_file_name = "/psmm_nav_stack/psmm_nav_stack_test.launch.py"
 
+    # Create an instance of the ROS2LaunchManager
+    manager = ROS2LaunchManager(launch_file_name, max_test_time=600)
 
-rospy.Subscriber(
-    "/psmm_drive_node/result",
-    PSMMDriveActionResult,
-    goal_reached_callback,
-    queue_size=1,
-)
-
-current_time = 0
-
-time.sleep(2)
-
-max_test_time = rospy.get_param("/metrics_recorder/max_test_time", 400)
-
-while (current_time < max_test_time) and (not goal_reached):
-    rospy.sleep(1)
-    current_time_msg = rospy.wait_for_message("clock", Clock)
-    current_time = current_time_msg.clock.secs
-
-launch.shutdown()
+    # Run the launch file and manage the lifecycle
+    manager.run()

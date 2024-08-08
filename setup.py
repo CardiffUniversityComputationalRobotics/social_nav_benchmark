@@ -47,6 +47,15 @@ setup(
             os.path.join("share", package_name, "config", "sfm_nav_stack"),
             glob(os.path.join("config/sfm_nav_stack", "*.yaml")),
         ),
+        # ! PSMM PLANNER
+        (
+            os.path.join("share", package_name, "launch", "psmm_nav_stack"),
+            glob(os.path.join("launch/psmm_nav_stack", "*.launch.py")),
+        ),
+        (
+            os.path.join("share", package_name, "config", "psmm_nav_stack"),
+            glob(os.path.join("config/psmm_nav_stack", "*.yaml")),
+        ),
         # ! DWB PLANNER
         (
             os.path.join("share", package_name, "launch", "dwb_nav_stack"),
@@ -76,6 +85,9 @@ setup(
             # ! SFM PLANNER
             "sfm_nav_stack_requester = social_nav_benchmark.sfm_nav_stack.sfm_nav_stack_requester:main",
             "sfm_nav_stack_tests_launcher = social_nav_benchmark.sfm_nav_stack.sfm_nav_stack_tests_launcher:main",
+            # ! PSMM PLANNER
+            "psmm_nav_stack_requester = social_nav_benchmark.psmm_nav_stack.psmm_nav_stack_requester:main",
+            "psmm_nav_stack_tests_launcher = social_nav_benchmark.psmm_nav_stack.psmm_nav_stack_tests_launcher:main",
         ],
     },
 )
