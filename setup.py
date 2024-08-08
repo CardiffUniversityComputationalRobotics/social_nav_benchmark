@@ -56,6 +56,15 @@ setup(
             os.path.join("share", package_name, "config", "psmm_nav_stack"),
             glob(os.path.join("config/psmm_nav_stack", "*.yaml")),
         ),
+        # ! CADRL PLANNER
+        (
+            os.path.join("share", package_name, "launch", "cadrl_nav_stack"),
+            glob(os.path.join("launch/cadrl_nav_stack", "*.launch.py")),
+        ),
+        (
+            os.path.join("share", package_name, "config", "cadrl_nav_stack"),
+            glob(os.path.join("config/cadrl_nav_stack", "*.yaml")),
+        ),
         # ! DWB PLANNER
         (
             os.path.join("share", package_name, "launch", "dwb_nav_stack"),
@@ -88,6 +97,9 @@ setup(
             # ! PSMM PLANNER
             "psmm_nav_stack_requester = social_nav_benchmark.psmm_nav_stack.psmm_nav_stack_requester:main",
             "psmm_nav_stack_tests_launcher = social_nav_benchmark.psmm_nav_stack.psmm_nav_stack_tests_launcher:main",
+            # ! PSMM PLANNER
+            "cadrl_nav_stack_requester = social_nav_benchmark.cadrl_nav_stack.cadrl_nav_stack_requester:main",
+            "cadrl_nav_stack_tests_launcher = social_nav_benchmark.cadrl_nav_stack.cadrl_nav_stack_tests_launcher:main",
         ],
     },
 )
