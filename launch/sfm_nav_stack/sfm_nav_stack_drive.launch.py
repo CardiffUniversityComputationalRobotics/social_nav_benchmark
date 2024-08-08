@@ -35,7 +35,7 @@ def generate_launch_description():
             social_nav_benchmark_dir,
             "/config/sfm_nav_stack/sfm_params.yaml",
         ],
-        description="Configuration file for mapping.",
+        description="Configuration file for SFM drive.",
     )
 
     grid_map_viz_config_file_param = DeclareLaunchArgument(

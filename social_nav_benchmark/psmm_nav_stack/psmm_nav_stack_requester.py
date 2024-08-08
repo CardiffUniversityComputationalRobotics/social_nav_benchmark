@@ -30,6 +30,7 @@ class PSMMDriveClient(Node):
         dwb_goal.pose.orientation.w = 1.0
 
         self.goal_dwb_pub.publish(dwb_goal)
+        self.goal_av_pub.publish(Bool(data=True))
         time.sleep(3)
 
 
