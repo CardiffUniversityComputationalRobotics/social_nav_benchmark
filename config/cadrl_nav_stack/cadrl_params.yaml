@@ -24,6 +24,31 @@ cadrl_node:
 
     goal_path_topic: /plan
 
+cadrl_nav_stack_requester:
+  ros__parameters:
+    # PUBLISHED TOPICS
+    other_vels: "other_vels"
+    cmd_vel_topic: "/cmd_vel"
+    pose_marker: "pose_marker"
+    path_marker: "path_marker"
+    goal_path_marker: "goal_path_marker"
+    agent_marker: "other_agents_marker"
+    agent_markers: "other_agents_markers"
+
+    # SUBSCRIBED TOPICS
+    odom_topic: "/odom"
+    velocity: "velocity"
+    safe_actions: "local_path_finder/safe_actions"
+    planner_mode: "planner_fsm/mode"
+    goal: "goal"
+    subgoal: "/plan_manager/subgoal"
+    clusters: "/obst_odom"
+    peds: "ped_manager/ped_recent"
+
+    # other params
+    robot_speed: 0.3
+
+    goal_path_topic: /plan
     # waypoints:
     #   [
     #     [6.55, 10.37],

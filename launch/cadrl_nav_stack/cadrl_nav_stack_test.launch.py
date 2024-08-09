@@ -35,16 +35,18 @@ def generate_launch_description():
 
     # ! NODES
 
-    sfm_requester_node = Node(
+    cadrl_requester_node = Node(
         package="social_nav_benchmark",
-        executable="sfm_nav_stack_requester",
-        name="sfm_nav_stack_requester",
+        executable="cadrl_nav_stack_requester",
+        name="cadrl_nav_stack_requester",
         output="screen",
         parameters=[
+            social_nav_benchmark_dir + "/config/cadrl_nav_stack/cadrl_params.yaml",
             {
                 "x_goal": LaunchConfiguration("x_goal"),
                 "y_goal": LaunchConfiguration("y_goal"),
-            }
+                # LaunchConfiguration("mapping_config_file")],
+            },
         ],
     )
 
@@ -81,7 +83,7 @@ def generate_launch_description():
     ld.add_action(x_goal_param)
     ld.add_action(y_goal_param)
 
-    ld.add_action(sfm_requester_node)
+    ld.add_action(cadrl_requester_node)
 
     # ! LAUNCH FILES
     ld.add_action(scenario_sim_launch)

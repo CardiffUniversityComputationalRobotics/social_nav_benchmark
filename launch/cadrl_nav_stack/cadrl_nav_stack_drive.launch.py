@@ -76,6 +76,7 @@ def generate_launch_description():
         name="cadrl_node",
         output="screen",
         parameters=[LaunchConfiguration("cadrl_config_file")],
+        on_exit=Shutdown(),
     )
 
     ped_to_ford_node = Node(
@@ -83,6 +84,7 @@ def generate_launch_description():
         executable="ped_to_ford",
         name="ped_to_ford",
         output="screen",
+        on_exit=Shutdown(),
     )
 
     dwb_launch = IncludeLaunchDescription(
