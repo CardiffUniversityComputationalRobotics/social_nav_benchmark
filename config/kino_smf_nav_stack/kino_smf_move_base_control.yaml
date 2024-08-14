@@ -3,7 +3,7 @@ kino_smf_move_base_controller:
     # Control parameters
     # SST vel params
     max_trans_vel: 0.3
-    max_rot_vel: 1.0
+    max_rot_vel: 1.2
 
     query_goal_topic: /kino_smf_move_base_planner/query_goal
     control_path_topic: /kino_smf_move_base_planner/solution_path
