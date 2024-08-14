@@ -74,6 +74,7 @@ def generate_launch_description():
         parameters=[LaunchConfiguration("planning_config_file")],
         on_exit=Shutdown(),
         emulate_tty=True,
+        # prefix=["valgrind --tool=callgrind --dump-instr=yes -v --instr-atstart=no"],
     )
 
     control_node = Node(

@@ -29,7 +29,7 @@ kino_smf_move_base_mapper:
 
     # social agents config
     social_agents_topic: "/pedsim_simulator/simulated_agents"
-    social_agent_radius: 0.4
+    social_agent_radius: 0.3
 
     social_relevance_validity_checking: True
     robot_distance_view_max: 8.0
