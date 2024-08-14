@@ -35,7 +35,7 @@ kino_smf_move_base_mapper:
     robot_distance_view_max: 8.0
     robot_distance_view_min: 4.0
     robot_angle_view: 3.1
-    robot_velocity_threshold: 0.5
+    robot_velocity_threshold: 0.3
 
     social_heatmap_decay_factor: 0.1
 
