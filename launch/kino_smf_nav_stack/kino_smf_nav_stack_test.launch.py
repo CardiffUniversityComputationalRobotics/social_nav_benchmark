@@ -85,7 +85,7 @@ def generate_launch_description():
 
     # ! LAUNCH FILES
     ld.add_action(scenario_sim_launch)
-    # ld.add_action(metrics_recorder_launch)
+    ld.add_action(metrics_recorder_launch)
     ld.add_action(kino_smf_nav_stack_drive_launch)
 
     return ld
