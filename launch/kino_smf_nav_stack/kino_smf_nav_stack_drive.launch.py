@@ -52,18 +52,13 @@ def generate_launch_description():
     )
 
     # ! NODES
-    mapping_node = TimerAction(
-        period=10.0,
-        actions=[
-            Node(
-                package="kino_smf_move_base_mapping",
-                executable="kino_smf_move_base_mapper",
-                name="kino_smf_move_base_mapper",
-                output="screen",
-                parameters=[LaunchConfiguration("mapping_config_file")],
-                on_exit=Shutdown(),
-            )
-        ],
+    mapping_node = Node(
+        package="kino_smf_move_base_mapping",
+        executable="kino_smf_move_base_mapper",
+        name="kino_smf_move_base_mapper",
+        output="screen",
+        parameters=[LaunchConfiguration("mapping_config_file")],
+        on_exit=Shutdown(),
     )
 
     planning_node = Node(

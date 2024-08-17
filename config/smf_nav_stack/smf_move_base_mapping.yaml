@@ -1,7 +1,7 @@
 smf_move_base_mapper:
   ros__parameters:
     # Mapping
-    resolution: 0.15
+    resolution: 0.1
     map_frame: "map"
     fixed_frame: "odom"
     robot_frame: "base_footprint"
@@ -25,13 +25,13 @@ smf_move_base_mapper:
 
     # social agents config
     social_agents_topic: "/pedsim_simulator/simulated_agents"
-    social_agent_radius: 0.4
+    social_agent_radius: 0.3
 
     social_relevance_validity_checking: True
     robot_distance_view_max: 8.0
     robot_distance_view_min: 4.0
     robot_angle_view: 3.1
-    robot_velocity_threshold: 0.5
+    robot_velocity_threshold: 0.3
 
     social_heatmap_decay_factor: 0.1
 

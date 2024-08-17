@@ -4,6 +4,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
 from launch_ros.actions import Node
 from launch.substitutions import LaunchConfiguration
+from launch.actions import TimerAction
 
 
 def generate_launch_description():
@@ -75,17 +76,23 @@ def generate_launch_description():
         )
     )
 
+    kino_smf_nav_stack_drive_requester_launch_delayed = TimerAction(
+        period=10.0, actions=[kino_smf_requester_node, kino_smf_nav_stack_drive_launch]
+    )
+
     # ! LAUNCH DESCRIPTION DECLARATION
     ld = LaunchDescription()
 
     ld.add_action(x_goal_param)
     ld.add_action(y_goal_param)
 
-    ld.add_action(kino_smf_requester_node)
+    # ld.add_action(kino_smf_requester_node)
 
     # ! LAUNCH FILES
     ld.add_action(scenario_sim_launch)
     ld.add_action(metrics_recorder_launch)
-    ld.add_action(kino_smf_nav_stack_drive_launch)
+    # ld.add_action(kino_smf_nav_stack_drive_launch)
+
+    ld.add_action(kino_smf_nav_stack_drive_requester_launch_delayed)
 
     return ld

@@ -10,14 +10,14 @@ kino_smf_move_base_planner:
     dynamic_bounds: True # the bounds of the planner will change according to the start and goal configurations
     start_state: [0.0, 0.0, 0.0] # [X, Y, Yaw]
     goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
-    timer_period: 0.52
+    timer_period: 0.55
     solving_time: 0.5
     opport_collision_check: True
     reuse_last_best_solution: True
     optimization_objective: SocialHeatmap #PathLength, SocialHeatmap
     local_optimization_objective: SocialComfort
     motion_cost_interpolation: False
-    xy_goal_tolerance: 0.2
+    xy_goal_tolerance: 0.1
     local_xy_goal_tolerance: 1.0
     yaw_goal_tolerance: 0.75
     visualize_tree: False
@@ -49,9 +49,9 @@ kino_smf_move_base_planner:
     position_model_path: "/home/steven/trained_model/model_xy_0.0001_final.pth"
     orientation_model_path: "/home/steven/trained_model/model_yaw_0.1_final_artifact_mse.pth"
 
-    # use_position_cnn: False
-    # use_orientation_cnn: False
-    use_position_cnn: True
-    use_orientation_cnn: True
+    use_position_cnn: False
+    use_orientation_cnn: False
+    # use_position_cnn: True
+    # use_orientation_cnn: True
     rejection_chance: 0.5
     orientation_chance: 1.0

@@ -4,6 +4,6 @@ do
     echo "========================================================\n"
     echo "This is the $i th run\n"
     echo "========================================================\n"
-    python3 /home/${USER}/ros/noetic/system/src/social_nav_benchmark/scripts/smf_nav_stack/smf_nav_stack_tests_launcher.py
+    python3 /home/${USER}/ros/humble/system/src/social_nav_benchmark/social_nav_benchmark/smf_nav_stack/smf_nav_stack_tests_launcher.py
     killall -9 gzserver gzclient
 done
