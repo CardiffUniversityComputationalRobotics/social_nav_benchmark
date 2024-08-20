@@ -6,13 +6,14 @@ from std_msgs.msg import Bool
 from visualization_msgs.msg import MarkerArray, Marker
 import math
 import time
+from esc_move_base_msgs.msg import Path2D
 
 
 class CadrlNavStackClient(Node):
     def __init__(self):
         super().__init__("cadrl_nav_stack_client")
 
-        time.sleep(20)
+        time.sleep(30)
 
         self.declare_parameter("waypoints", [])
         self.declare_parameter("goal_path_topic", "/path")
@@ -32,19 +33,19 @@ class CadrlNavStackClient(Node):
 
         # ! PUBLISHERS
         self.subgoals_pub = self.create_publisher(PoseStamped, "/subgoal", 5)
-        self.result_pub = self.create_publisher(Bool, "/cadrl_result", 1)
+        self.result_pub = self.create_publisher(Bool, "/goal_reached", 1)
         self.waypoints_pub = self.create_publisher(MarkerArray, "/cadrl_waypoints", 5)
         self.goal_av_pub = self.create_publisher(Bool, "/goal_available", 1)
         self.goal_dwb_pub = self.create_publisher(PoseStamped, "/goal_pose", 1)
 
         # ! SUBSCRIBER
         self.robot_odom_sub = self.create_subscription(
-            Odometry, "/ground_truth", self.odom_callback, 5
+            Odometry, "/odom", self.odom_callback, 5
         )
 
         if self.global_plan_topic != "":
             self.global_plan_sub = self.create_subscription(
-                Path, self.global_plan_topic, self.global_plan_callback, 1
+                Path2D, self.global_plan_topic, self.global_plan_callback, 1
             )
 
         self.result_val = False
@@ -53,14 +54,14 @@ class CadrlNavStackClient(Node):
 
         self.get_logger().info("Initialized CadrlNavStackClient Node")
 
-        dwb_goal = PoseStamped()
-        dwb_goal.header.frame_id = "map"
-        dwb_goal.header.stamp = self.get_clock().now().to_msg()
-        dwb_goal.pose.position.x = float(self.x_goal)
-        dwb_goal.pose.position.y = float(self.y_goal)
-        dwb_goal.pose.orientation.w = 1.0
+        self.dwb_goal_ = PoseStamped()
+        self.dwb_goal_.header.frame_id = "map"
+        self.dwb_goal_.header.stamp = self.get_clock().now().to_msg()
+        self.dwb_goal_.pose.position.x = float(self.x_goal)
+        self.dwb_goal_.pose.position.y = float(self.y_goal)
+        self.dwb_goal_.pose.orientation.w = 1.0
 
-        self.goal_dwb_pub.publish(dwb_goal)
+        self.goal_dwb_pub.publish(self.dwb_goal_)
 
         self.goal_av_pub.publish(Bool(data=True))
 
@@ -70,21 +71,41 @@ class CadrlNavStackClient(Node):
         self.robot_current_pos[0] = msg.pose.pose.position.x
         self.robot_current_pos[1] = msg.pose.pose.position.y
 
-    def global_plan_callback(self, msg: Path):
+    def global_plan_callback(self, msg: Path2D):
         self.waypoints = []
-        if len(msg.poses) > 10:
-            for i in range(10, len(msg.poses)):
+
+        if len(msg.waypoints) > 0:
+
+            got_waypoints = msg.waypoints
+
+            got_waypoints.reverse()
+
+            for pos in got_waypoints:
+                if (
+                    math.sqrt(
+                        (pos.x - self.robot_current_pos[0]) ** 2
+                        + (pos.y - self.robot_current_pos[1]) ** 2
+                    )
+                    > 0.6
+                ):
+                    self.waypoints.append([pos.x, pos.y])
+                else:
+                    break
+
+            self.waypoints.reverse()
+
+            if not len(self.waypoints) > 0:
                 self.waypoints.append(
-                    [msg.poses[i].pose.position.x, msg.poses[i].pose.position.y]
+                    [self.dwb_goal_.pose.position.x, self.dwb_goal_.pose.position.y]
                 )
-        else:
-            for pose in msg.poses:
-                self.waypoints.append([pose.pose.position.x, pose.pose.position.y])
 
     def on_shutdown(self):
         self.result_pub.publish(Bool(data=self.result_val))
 
     def run(self):
+
+        # self.goal_dwb_pub.publish(self.dwb_goal_)
+
         if len(self.waypoints) > 0:
             current_distance_dif = math.sqrt(
                 (self.waypoints[0][0] - self.robot_current_pos[0]) ** 2
@@ -130,7 +151,7 @@ class CadrlNavStackClient(Node):
                 self.waypoints_pub.publish(waypoints_marker)
                 # print("published waypoints")
 
-                if current_distance_dif < 0.2:
+                if current_distance_dif < 0.4:
                     self.waypoints.pop(0)
 
                 self.goal.pose.position.x = self.waypoints[0][0]
