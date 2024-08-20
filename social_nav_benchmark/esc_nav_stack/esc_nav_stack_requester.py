@@ -36,7 +36,7 @@ def main(args=None):
 
     node = EscNavStackClient()
 
-    time.sleep(20)
+    time.sleep(30)
 
     rclpy.spin_once(
         node, timeout_sec=0.1

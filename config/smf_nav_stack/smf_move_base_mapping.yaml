@@ -1,7 +1,7 @@
 smf_move_base_mapper:
   ros__parameters:
     # Mapping
-    resolution: 0.1
+    resolution: 0.05
     map_frame: "map"
     fixed_frame: "odom"
     robot_frame: "base_footprint"

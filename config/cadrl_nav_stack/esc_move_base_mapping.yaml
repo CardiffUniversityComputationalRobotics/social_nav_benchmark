@@ -1,0 +1,32 @@
+esc_move_base_mapper:
+  ros__parameters:
+    # Mapping
+    resolution: 0.05
+    map_frame: "map"
+    fixed_frame: "odom"
+    robot_frame: "base_footprint"
+    offline_octomap_path: ""
+    # offline_octomap_path: "/home/steven/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
+    visualize_free_space: True
+    mapping_max_range: 8.0
+    odometry_topic: "/odom"
+
+    min_z_pc: 0.15
+    max_z_pc: 1.15
+
+    rviz_timer: 2.0 # 0.0 if no visualization
+
+    point_cloud_topic: "/depth_camera/depth/points"
+    point_cloud_frame: "depth_camera_optical"
+
+    # social agents config
+    social_agents_topic: "/pedsim_simulator/simulated_agentss"
+    social_agent_radius: 0.3
+
+    social_relevance_validity_checking: True
+    robot_distance_view_max: 8.0
+    robot_distance_view_min: 4.0
+    robot_angle_view: 3.1
+    robot_velocity_threshold: 0.3
+
+    social_comfort_amplitude: 30.0

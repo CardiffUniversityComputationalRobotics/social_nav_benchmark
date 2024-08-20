@@ -13,16 +13,16 @@ metrics_recorder_node:
     #! robot and agents params
     robot_radius: 0.25
     robot_height: 1.0
-    agent_radius: 0.35
+    agent_radius: 0.25
 
     # ! measuring characteristics
     measure_rate: 10.0
     sim: True # whether the test is being done in simulation or real experiment
 
     #! saving files config
-    csv_dir: "/home/sasm/ros/humble/system/src/social_nav_benchmark/results"
+    csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
     approach_name: "esc_planner"
-    csv_name: "06_08_2024.csv"
+    csv_name: "19_08_esc.csv"
 
     max_test_time: 500
 
@@ -39,4 +39,4 @@ collision_counter_node:
     #! robot and agents params
     robot_radius: 0.25
     robot_height: 1.0
-    agent_radius: 0.35
+    agent_radius: 0.25
