@@ -14,7 +14,7 @@ psmm_drive_node:
     map_topic: "/obstacles"
     laser_topic: "/scan"
 
-    goal_path_topic: "/plan"
+    goal_path_topic: "/esc_move_base_planner/solution_path"
 
 hrvo_node:
   ros__parameters:
@@ -32,7 +32,7 @@ hrvo_node:
     map_topic: "/obstacles"
     laser_topic: "/scan"
 
-    goal_path_topic: "/plan"
+    goal_path_topic: "/esc_move_base_planner/solution_path"
 # waypoints:
 #   [
 #     [4.96, 10.66],
