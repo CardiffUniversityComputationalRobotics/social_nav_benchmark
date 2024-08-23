@@ -79,12 +79,18 @@ def generate_launch_description():
         parameters=[LaunchConfiguration("grid_map_viz_config_file")],
     )
 
-    sfm_drive_node = Node(
-        package="sfm_diff_drive",
-        executable="sfm_driver_server",
-        name="sfm_driver_server_node",
-        output="screen",
-        parameters=[LaunchConfiguration("sfm_config_file")],
+    sfm_drive_node = TimerAction(
+        period=15.0,
+        actions=[
+            Node(
+                package="sfm_diff_drive",
+                executable="sfm_driver_server",
+                name="sfm_driver_server_node",
+                output="screen",
+                parameters=[LaunchConfiguration("sfm_config_file")],
+                on_exit=Shutdown(),
+            )
+        ],
     )
 
     dwb_launch = IncludeLaunchDescription(

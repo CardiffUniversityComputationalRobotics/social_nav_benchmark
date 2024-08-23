@@ -20,7 +20,7 @@ cadrl_node:
     peds: "ped_manager/ped_recent"
 
     # other params
-    robot_speed: 0.3
+    robot_speed: 0.5
 
     goal_path_topic: /plan
 

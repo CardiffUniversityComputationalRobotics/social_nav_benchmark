@@ -65,7 +65,7 @@ class CadrlNavStackClient(Node):
 
         self.goal_av_pub.publish(Bool(data=True))
 
-        self.create_timer(0.1, self.run)
+        self.create_timer(1.0, self.run)
 
     def odom_callback(self, msg: Odometry):
         self.robot_current_pos[0] = msg.pose.pose.position.x
@@ -151,7 +151,7 @@ class CadrlNavStackClient(Node):
                 self.waypoints_pub.publish(waypoints_marker)
                 # print("published waypoints")
 
-                if current_distance_dif < 0.4:
+                if current_distance_dif < 0.6:
                     self.waypoints.pop(0)
 
                 self.goal.pose.position.x = self.waypoints[0][0]
