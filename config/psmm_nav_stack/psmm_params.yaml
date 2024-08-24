@@ -11,7 +11,7 @@ psmm_drive_node:
 
     social_agents_topic: "/pedsim_simulator/simulated_agents"
     odom_topic: "/odom"
-    map_topic: "/obstacles"
+    map_topic: "/full"
     laser_topic: "/scan"
 
     goal_path_topic: "/esc_move_base_planner/solution_path"
@@ -29,7 +29,7 @@ hrvo_node:
 
     social_agents_topic: "/pedsim_simulator/simulated_agents"
     odom_topic: "/odom"
-    map_topic: "/obstacles"
+    map_topic: "/full"
     laser_topic: "/scan"
 
     goal_path_topic: "/esc_move_base_planner/solution_path"

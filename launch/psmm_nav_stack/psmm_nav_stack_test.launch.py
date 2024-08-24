@@ -61,7 +61,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             "metrics_config_file": social_nav_benchmark_dir
-            + "/config/sfm_nav_stack/sfm_metrics.yaml"
+            + "/config/psmm_nav_stack/psmm_metrics.yaml"
         }.items(),
     )
 
