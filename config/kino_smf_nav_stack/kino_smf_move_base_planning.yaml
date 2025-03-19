@@ -10,8 +10,8 @@ kino_smf_move_base_planner:
     dynamic_bounds: True # the bounds of the planner will change according to the start and goal configurations
     start_state: [0.0, 0.0, 0.0] # [X, Y, Yaw]
     goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
-    timer_period: 0.55
-    solving_time: 0.5
+    timer_period: 0.26
+    solving_time: 0.25
     opport_collision_check: True
     reuse_last_best_solution: True
     optimization_objective: SocialHeatmap #PathLength, SocialHeatmap
