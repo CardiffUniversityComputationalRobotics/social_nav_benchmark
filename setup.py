@@ -11,6 +11,15 @@ setup(
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/" + package_name]),
         ("share/" + package_name, ["package.xml"]),
+        # ! TIDUP PLANNER
+        (
+            os.path.join("share", package_name, "launch", "tidup_nav_stack"),
+            glob(os.path.join("launch/tidup_nav_stack", "*.launch.py")),
+        ),
+        (
+            os.path.join("share", package_name, "config", "tidup_nav_stack"),
+            glob(os.path.join("config/tidup_nav_stack", "*.yaml")),
+        ),
         # ! SMF PLANNER
         (
             os.path.join("share", package_name, "launch", "smf_nav_stack"),
