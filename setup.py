@@ -83,6 +83,15 @@ setup(
             os.path.join("share", package_name, "config", "dwb_nav_stack"),
             glob(os.path.join("config/dwb_nav_stack", "*.yaml")),
         ),
+        # ! HATEB PLANNER
+        (
+            os.path.join("share", package_name, "launch", "hateb_nav_stack"),
+            glob(os.path.join("launch/hateb_nav_stack", "*.launch.py")),
+        ),
+        (
+            os.path.join("share", package_name, "config", "hateb_nav_stack"),
+            glob(os.path.join("config/hateb_nav_stack", "*.yaml")),
+        ),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
@@ -95,20 +104,20 @@ setup(
         "console_scripts": [
             # ! SMF PLANNER
             "smf_nav_stack_requester = social_nav_benchmark.smf_nav_stack.smf_nav_stack_requester:main",
-            "smf_nav_stack_tests_launcher = social_nav_benchmark.smf_nav_stack.smf_nav_stack_tests_launcher:main",
             # ! ESC PLANNER
             "esc_nav_stack_requester = social_nav_benchmark.esc_nav_stack.esc_nav_stack_requester:main",
-            "esc_nav_stack_tests_launcher = social_nav_benchmark.esc_nav_stack.esc_nav_stack_tests_launcher:main",
+            # ! KINO PLANNER
             "kino_smf_nav_stack_requester = social_nav_benchmark.kino_smf_nav_stack.kino_smf_nav_stack_requester:main",
+            # ! TIDUP PLANNER
+            "tidup_nav_stack_requester = social_nav_benchmark.tidup_nav_stack.tidup_nav_stack_requester:main",
             # ! SFM PLANNER
             "sfm_nav_stack_requester = social_nav_benchmark.sfm_nav_stack.sfm_nav_stack_requester:main",
-            "sfm_nav_stack_tests_launcher = social_nav_benchmark.sfm_nav_stack.sfm_nav_stack_tests_launcher:main",
             # ! PSMM PLANNER
             "psmm_nav_stack_requester = social_nav_benchmark.psmm_nav_stack.psmm_nav_stack_requester:main",
-            "psmm_nav_stack_tests_launcher = social_nav_benchmark.psmm_nav_stack.psmm_nav_stack_tests_launcher:main",
-            # ! PSMM PLANNER
+            # ! CADRL PLANNER
             "cadrl_nav_stack_requester = social_nav_benchmark.cadrl_nav_stack.cadrl_nav_stack_requester:main",
-            "cadrl_nav_stack_tests_launcher = social_nav_benchmark.cadrl_nav_stack.cadrl_nav_stack_tests_launcher:main",
+            # ! HATEB PLANNER
+            "hateb_nav_stack_requester = social_nav_benchmark.hateb_nav_stack.hateb_nav_stack_requester:main",
         ],
     },
 )
