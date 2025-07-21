@@ -87,15 +87,6 @@ def generate_launch_description():
         on_exit=Shutdown(),
     )
 
-    dwb_launch = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            [
-                social_nav_benchmark_dir,
-                "/launch/dwb_nav_stack/dwb_nav_stack_drive.launch.py",
-            ]
-        ),
-    )
-
     global_planning_node = Node(
         package="esc_move_base_planning",
         executable="esc_move_base_planner",
@@ -105,8 +96,6 @@ def generate_launch_description():
         on_exit=Shutdown(),
         emulate_tty=True,
     )
-
-    
 
     # ! LAUNCH DESCRIPTION DECLARATION
     ld = LaunchDescription()
@@ -122,7 +111,6 @@ def generate_launch_description():
     ld.add_action(grid_map_viz_node)
     ld.add_action(hateb_planning_node)
 
-    # ld.add_action(dwb_launch)
     ld.add_action(global_planning_node)
 
     return ld
