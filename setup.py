@@ -92,6 +92,15 @@ setup(
             os.path.join("share", package_name, "config", "hateb_nav_stack"),
             glob(os.path.join("config/hateb_nav_stack", "*.yaml")),
         ),
+        # ! NAVISTAR PLANNER
+        (
+            os.path.join("share", package_name, "launch", "navistar_nav_stack"),
+            glob(os.path.join("launch/navistar_nav_stack", "*.launch.py")),
+        ),
+        (
+            os.path.join("share", package_name, "config", "navistar_nav_stack"),
+            glob(os.path.join("config/navistar_nav_stack", "*.yaml")),
+        ),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
@@ -118,6 +127,8 @@ setup(
             "cadrl_nav_stack_requester = social_nav_benchmark.cadrl_nav_stack.cadrl_nav_stack_requester:main",
             # ! HATEB PLANNER
             "hateb_nav_stack_requester = social_nav_benchmark.hateb_nav_stack.hateb_nav_stack_requester:main",
+            # ! NAVISTAR PLANNER
+            "navistar_nav_stack_requester = social_nav_benchmark.navistar_nav_stack.navistar_nav_stack_requester:main",
         ],
     },
 )
