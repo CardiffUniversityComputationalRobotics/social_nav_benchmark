@@ -1,0 +1,18 @@
+navistar_node:
+  ros__parameters:
+    v_pref: 0.6
+    w_pref: 1.2
+
+    robot_radius: 0.3
+    human_radius: 0.3
+    robot fov: 3.14
+    human_fov: 3.14
+
+    visible_dis: 4.0
+
+    command_timer_period: 0.5
+
+    cmd_vel_topic: "/cmd_vel"
+    social_agents_topic: "/pedsim_simulator/simulated_agents"
+    odom_topic: "/odom"
+    goal_path_topic: "/esc_move_base_planner/solution_path"
