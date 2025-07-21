@@ -13,7 +13,7 @@ class HATEBNavStackClient(Node):
     def __init__(self):
         super().__init__("hateb_nav_stack_client")
 
-        time.sleep(40)
+        time.sleep(20)
 
         self.declare_parameter("waypoints", [])
         self.declare_parameter("goal_path_topic", "/path")

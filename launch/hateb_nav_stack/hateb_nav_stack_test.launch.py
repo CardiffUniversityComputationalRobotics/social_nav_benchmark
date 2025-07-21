@@ -77,6 +77,13 @@ def generate_launch_description():
         )
     )
 
+    human_traj_predict_node = Node(
+        package="human_traj_predictor",
+        executable="human_traj_predictor_node",
+        name="human_traj_predictor_node",
+        output="screen",
+    )
+
     # ! LAUNCH DESCRIPTION DECLARATION
     ld = LaunchDescription()
 
@@ -87,7 +94,8 @@ def generate_launch_description():
 
     # ! LAUNCH FILES
     ld.add_action(scenario_sim_launch)
-    # ld.add_action(metrics_recorder_launch)
+    ld.add_action(human_traj_predict_node)
+    ld.add_action(metrics_recorder_launch)
     ld.add_action(hateb_nav_stack_drive_launch)
 
     return ld

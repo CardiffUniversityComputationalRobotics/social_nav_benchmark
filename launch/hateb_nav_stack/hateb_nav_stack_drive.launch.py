@@ -23,7 +23,7 @@ def generate_launch_description():
         "mapping_config_file",
         default_value=[
             social_nav_benchmark_dir,
-            "/config/hateb_nav_stack/esc_move_base_mapping.yaml",
+            "/config/cadrl_nav_stack/esc_move_base_mapping.yaml",
         ],
         description="Configuration file for mapping.",
     )
@@ -32,7 +32,7 @@ def generate_launch_description():
         "planning_config_file",
         default_value=[
             social_nav_benchmark_dir,
-            "/config/hateb_nav_stack/esc_move_base_planning.yaml",
+            "/config/cadrl_nav_stack/esc_move_base_planning.yaml",
         ],
         description="Configuration file for planning.",
     )
@@ -106,12 +106,7 @@ def generate_launch_description():
         emulate_tty=True,
     )
 
-    human_traj_predict_node = Node(
-        package="human_traj_predictor",
-        executable="human_traj_predictor_node",
-        name="human_traj_predictor_node",
-        output="screen",
-    )
+    
 
     # ! LAUNCH DESCRIPTION DECLARATION
     ld = LaunchDescription()
@@ -124,11 +119,10 @@ def generate_launch_description():
 
     # ! NODES
     ld.add_action(mapping_node)
-    # ld.add_action(grid_map_viz_node)
-    # ld.add_action(hateb_planning_node)
-    # ld.add_action(human_traj_predict_node)
+    ld.add_action(grid_map_viz_node)
+    ld.add_action(hateb_planning_node)
 
-    ld.add_action(dwb_launch)
+    # ld.add_action(dwb_launch)
     ld.add_action(global_planning_node)
 
     return ld
