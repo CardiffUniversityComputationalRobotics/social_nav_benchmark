@@ -13,7 +13,7 @@ class CadrlNavStackClient(Node):
     def __init__(self):
         super().__init__("cadrl_nav_stack_client")
 
-        time.sleep(30)
+        time.sleep(20)
 
         self.declare_parameter("waypoints", [])
         self.declare_parameter("goal_path_topic", "/path")
