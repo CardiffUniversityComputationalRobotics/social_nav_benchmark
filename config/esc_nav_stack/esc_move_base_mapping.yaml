@@ -16,6 +16,10 @@ esc_move_base_mapper:
 
     rviz_timer: 0.5 # 0.0 if no visualization
 
+    minimum_range: 0.5 # -1 if no filtering is required
+    laser_scan_topic: "/scan"
+    laser_scan_frame: "lidar_link"
+
     point_cloud_topic: "/depth_camera/depth/points"
     point_cloud_frame: "depth_camera_optical"
 
