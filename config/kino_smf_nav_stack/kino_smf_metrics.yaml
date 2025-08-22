@@ -22,7 +22,7 @@ metrics_recorder_node:
     #! saving files config
     csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
     approach_name: "kino_smf_planner"
-    csv_name: "14_08_kino_smf.csv"
+    csv_name: "21_08_kino_smf_warehouse_prediction.csv"
 
     max_test_time: 500
 

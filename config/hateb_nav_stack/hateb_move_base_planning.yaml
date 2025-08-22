@@ -4,14 +4,14 @@ hateb_local_planner_node:
     world_frame: map
     goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
     timer_period: 0.1
-    xy_goal_tolerance: 0.1
-    yaw_goal_tolerance: 0.75
+    xy_goal_tolerance: 0.3
+    yaw_goal_tolerance: 0.8
 
-    max_trans_vel: 0.6
-    max_rot_vel: 1.2
+    max_trans_vel: 0.5
+    max_rot_vel: 2.0
 
     # Collision checking
-    robot_base_radius: 0.35
+    robot_base_radius: 0.45
 
     agent_radius: 0.3
 

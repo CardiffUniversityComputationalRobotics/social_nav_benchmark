@@ -3,7 +3,7 @@ tidup_move_base_controller:
     # Control parameters
     # SST vel params
     max_trans_vel: 0.5
-    max_rot_vel: 1.2
+    max_rot_vel: 2.0
 
     query_goal_topic: /tidup_move_base_planner/query_goal
     control_path_topic: /tidup_move_base_planner/solution_path
@@ -11,4 +11,4 @@ tidup_move_base_controller:
     # control_output_topic: /pepper/cmd_vel
     robot_frame: "base_footprint"
     sweep_motion_topic: /sweep_motion
-    goal_tolerance: 0.1
+    goal_tolerance: 0.05

@@ -13,7 +13,7 @@ esc_move_base_planner:
     opport_collision_check: True
     reuse_last_best_solution: True
     optimization_objective: ExtendedSocialComfort #PathLength, ExtendedSocialComfort
-    motion_cost_interpolation: False
+    motion_cost_interpolation: True
     xy_goal_tolerance: 0.2
     yaw_goal_tolerance: 0.3
     visualize_tree: False
