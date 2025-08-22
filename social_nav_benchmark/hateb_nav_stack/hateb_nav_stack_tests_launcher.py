@@ -18,9 +18,9 @@ rviz_gui = True
 robot = "reachy"
 # ==========================================
 
-versions_list = ["bookstore", "small_warehouse", "small_house", "office"]
-
+# versions_list = ["bookstore", "small_warehouse", "small_house", "office"]
 # versions_list = ["small_house"]
+versions_list = ["small_warehouse_prediction"]
 
 version_choice = random.choice(versions_list)
 
@@ -35,6 +35,10 @@ small_warehouse_positions = [
     [-3.47, -8.69],
     [1.47, -8.55],
     [6.0, 2.09],
+]
+small_warehouse_prediction_positions = [
+    [0.0, 8.0],
+    [0.0, -8.0],
 ]
 small_house_positions = [
     [7.36, -2.11],
@@ -59,6 +63,10 @@ elif version_choice == "small_warehouse":
     start_position = random.choice(small_warehouse_positions)
     small_warehouse_positions.remove(start_position)
     goal_position = random.choice(small_warehouse_positions)
+elif version_choice == "small_warehouse_prediction":
+    start_position = random.choice(small_warehouse_prediction_positions)
+    small_warehouse_prediction_positions.remove(start_position)
+    goal_position = random.choice(small_warehouse_prediction_positions)
 elif version_choice == "small_house":
     start_position = random.choice(small_house_positions)
     small_house_positions.remove(start_position)
@@ -155,7 +163,7 @@ if __name__ == "__main__":
     launch_file_name = "/hateb_nav_stack/hateb_nav_stack_test.launch.py"
 
     # Create an instance of the ROS2LaunchManager
-    manager = ROS2LaunchManager(launch_file_name, max_test_time=600)
+    manager = ROS2LaunchManager(launch_file_name, max_test_time=300)
 
     # Run the launch file and manage the lifecycle
     manager.run()
