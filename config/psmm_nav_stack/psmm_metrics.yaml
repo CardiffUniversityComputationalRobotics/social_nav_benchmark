@@ -22,7 +22,7 @@ metrics_recorder_node:
     #! saving files config
     csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
     approach_name: "psmm_planner"
-    csv_name: "23_08_psmm.csv"
+    csv_name: "18_09_psmm_ral.csv"
 
     max_test_time: 500
 

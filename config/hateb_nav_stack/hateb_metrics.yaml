@@ -22,7 +22,7 @@ metrics_recorder_node:
     #! saving files config
     csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
     approach_name: "hateb_planner"
-    csv_name: "19_08_hateb.csv"
+    csv_name: "30_08_hateb_ral.csv"
 
     max_test_time: 500
 

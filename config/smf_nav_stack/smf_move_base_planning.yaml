@@ -20,7 +20,7 @@ smf_move_base_planner:
     local_xy_goal_tolerance: 1.0
     yaw_goal_tolerance: 0.3
     visualize_tree: False
-    global_time_percent: 10.0
+    global_time_percent: 30.0
 
     # state_space: dubins
 
@@ -28,7 +28,7 @@ smf_move_base_planner:
 
     # Collision checking
     octomap_service: /octomap_binary
-    robot_base_radius: 0.35
+    robot_base_radius: 0.4
 
     odometry_topic: /odom
     query_goal_topic: /smf_move_base_planner/query_goal

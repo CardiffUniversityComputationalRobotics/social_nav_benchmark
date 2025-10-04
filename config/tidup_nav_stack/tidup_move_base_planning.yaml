@@ -20,7 +20,7 @@ tidup_move_base_planner:
     xy_goal_tolerance: 0.1
     local_xy_goal_tolerance: 0.3
     yaw_goal_tolerance: 0.8
-    visualize_tree: False
+    visualize_tree: True
     global_time_percent: 20.0
 
     # SST vel params

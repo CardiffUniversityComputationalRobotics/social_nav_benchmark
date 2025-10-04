@@ -22,7 +22,7 @@ metrics_recorder_node:
     #! saving files config
     csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
     approach_name: "smf_planner"
-    csv_name: "17_08_smf.csv"
+    csv_name: "12_09_smf_ral.csv"
 
     max_test_time: 500
 
