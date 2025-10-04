@@ -77,7 +77,7 @@ def generate_launch_description():
     )
 
     tidup_nav_stack_drive_requester_launch_delayed = TimerAction(
-        period=30.0, actions=[tidup_requester_node, tidup_nav_stack_drive_launch]
+        period=20.0, actions=[tidup_requester_node, tidup_nav_stack_drive_launch]
     )
 
     # ! LAUNCH DESCRIPTION DECLARATION

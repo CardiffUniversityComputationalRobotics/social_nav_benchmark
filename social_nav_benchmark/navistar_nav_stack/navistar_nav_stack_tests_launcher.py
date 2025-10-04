@@ -18,8 +18,8 @@ rviz_gui = True
 robot = "reachy"
 # ==========================================
 
-# versions_list = ["bookstore", "small_warehouse", "small_house", "office"]
-versions_list = ["small_warehouse_prediction"]
+versions_list = ["bookstore", "small_warehouse", "small_house", "office", "hospital"]
+# versions_list = ["small_warehouse_prediction"]
 
 # versions_list = ["small_house"]
 
@@ -55,6 +55,14 @@ office_positions = [
     [-19.78, 21.57],
     [6.67, 10.79],
 ]
+hospital_positions = [
+    [0.0, 9.0],
+    [9.9, -8.0],
+    [-8.08, -4.91],
+    [8.08, -19.0],
+    [-9.0, -17.9],
+    [-8.99, -26.98],
+]
 
 if version_choice == "bookstore":
     start_position = random.choice(bookstore_positions)
@@ -76,6 +84,10 @@ elif version_choice == "office":
     start_position = random.choice(office_positions)
     office_positions.remove(start_position)
     goal_position = random.choice(office_positions)
+elif version_choice == "hospital":
+    start_position = random.choice(hospital_positions)
+    hospital_positions.remove(start_position)
+    goal_position = random.choice(hospital_positions)
 
 
 class ROS2LaunchManager:
