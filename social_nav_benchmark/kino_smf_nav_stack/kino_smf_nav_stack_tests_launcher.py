@@ -175,7 +175,7 @@ if __name__ == "__main__":
     launch_file_name = "/kino_smf_nav_stack/kino_smf_nav_stack_test.launch.py"
 
     # Create an instance of the ROS2LaunchManager
-    manager = ROS2LaunchManager(launch_file_name, max_test_time=600)
+    manager = ROS2LaunchManager(launch_file_name, max_test_time=400)
 
     # Run the launch file and manage the lifecycle
     manager.run()

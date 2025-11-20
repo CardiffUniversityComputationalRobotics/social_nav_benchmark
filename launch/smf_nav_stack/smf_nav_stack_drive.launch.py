@@ -53,7 +53,7 @@ def generate_launch_description():
 
     # ! NODES
     mapping_node = TimerAction(
-        period=10.0,
+        period=5.0,
         actions=[
             Node(
                 package="smf_move_base_mapping",
