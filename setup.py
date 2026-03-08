@@ -101,6 +101,15 @@ setup(
             os.path.join("share", package_name, "config", "navistar_nav_stack"),
             glob(os.path.join("config/navistar_nav_stack", "*.yaml")),
         ),
+        # ! DRLVO PLANNER
+        (
+            os.path.join("share", package_name, "launch", "drlvo_nav_stack"),
+            glob(os.path.join("launch/drlvo_nav_stack", "*.launch.py")),
+        ),
+        (
+            os.path.join("share", package_name, "config", "drlvo_nav_stack"),
+            glob(os.path.join("config/drlvo_nav_stack", "*.yaml")),
+        ),
     ],
     install_requires=["setuptools"],
     zip_safe=True,

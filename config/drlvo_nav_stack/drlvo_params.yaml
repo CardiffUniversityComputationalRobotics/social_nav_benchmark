@@ -1,0 +1,16 @@
+sfm_driver_server_node:
+  ros__parameters:
+    force_desired: 10.0
+    force_obstacle: 5.0
+    force_social: 20.0
+    cmd_vel_topic: "/cmd_vel"
+    max_vel: 0.34
+    max_vel_turn: 0.7
+    omni_drive: False
+
+    social_agents_topic: "/pedsim_simulator/simulated_agents"
+    odom_topic: "/odom"
+    map_topic: "/full"
+    laser_topic: "/scan"
+
+    goal_path_topic: "/esc_move_base_planner/solution_path"
