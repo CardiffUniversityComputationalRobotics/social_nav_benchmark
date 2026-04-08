@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>social_nav_sims</name>
+  <version>0.0.0</version>
+  <description>The social_nav_sims package</description>
+  <maintainer email="silvas1@cardiff.ac.uk">Steven Alexander Silva Mendoza</maintainer>
+  <license>MIT License</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <build_depend>rclcpp</build_depend>
+  <build_depend>rclpy</build_depend>
+  <build_depend>std_msgs</build_depend>
+  <build_depend>nav_msgs</build_depend>
+  <build_depend>laser_geometry</build_depend>
+  <build_export_depend>rclcpp</build_export_depend>
+  <build_export_depend>rclpy</build_export_depend>
+  <build_export_depend>std_msgs</build_export_depend>
+  <build_export_depend>nav_msgs</build_export_depend>
+  <build_export_depend>laser_geometry</build_export_depend>
+  <exec_depend>rclcpp</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>laser_geometry</exec_depend>
+
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+
+  <depend>octomap_msgs</depend>
+
+  <!-- CUCR WORLDS -->
+  <depend>cucr_worlds_bookstore</depend>
+  <depend>cucr_worlds_small_house</depend>
+  <depend>cucr_worlds_small_warehouse</depend>
+  <depend>cucr_worlds_museum</depend>
+  <depend>cucr_worlds_office</depend>
+  <depend>cucr_worlds_hospital</depend>
+
+  <!-- ROBOTS -->
+  <depend>stretch_gz_sim</depend>
+
+  <!-- PEDSIM DEPS -->
+  <depend>pedsim_simulator</depend>
+  <depend>pedsim_gz_plugin</depend>
+
+  <depend>pcl_ros</depend>
+
+  <depend>rviz_2d_overlay_plugins</depend>
+
+  <depend>octomap_server</depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,28 @@
+benchmark_manager_node:
+  ros__parameters:
+    max_run_time: 600.0   # Maximum time benchmark can run (float)
+    max_n_runs: 100       # Number of iterations benchmark runs (int)
+    nav_stack: sas      # navigation system used (string)
+    robot: stretch      # robot used (string)
+    
+    # # Scenario 1
+    # # Defining start parameters
+    # x_start: [-6.0, -6.0]
+    # y_start: [-7.0, -7.0]
+    # # Defining goal region parameters
+    # x_gr_goals: [-11.97, -11.97]
+    # y_gr_goals: [-17.39, -17.39]
+    # yaw_goals: [0.0, 0.0]
+    # goal_width: 2.4
+    # goal_height: 2.0
+
+    # Scenario 2
+    # Defining start parameters
+    x_start: [4.0, 4.0]
+    y_start: [7.0, 7.0]
+    # Defining goal region parameters
+    x_gr_goals: [-9.5, -9.5]
+    y_gr_goals: [0.0, 0.0]
+    yaw_goals: [-1.57, -1.57]
+    goal_width: 2.4
+    goal_height: 2.0

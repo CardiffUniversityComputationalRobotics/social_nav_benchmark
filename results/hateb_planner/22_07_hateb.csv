@@ -1,6 +1,0 @@
-test_number,time,goal_reached,average_sii,average_rmi,total_time,average_cpu,collision_counter,num_nodes,path_irregularity,acc_per_segment,path_length
-1,22/07/2025 16:43:57,0,nan,nan,0.0,nan,0,0,nan,nan,0
-2,22/07/2025 16:45:18,0,nan,nan,0.0,nan,0,0,nan,nan,0
-3,23/07/2025 10:02:12,0,0.0027,0.8242,28.7,nan,0,89,0.489,8.8499,7.103525552805579
-4,23/07/2025 10:10:44,0,0.0006,0.6412,177.0,nan,0,47,0.4079,20.1608,60.922533996711145
-5,23/07/2025 10:10:57,0,nan,nan,0.0,nan,0,0,nan,nan,0

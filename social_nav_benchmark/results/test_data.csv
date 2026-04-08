@@ -1,0 +1,2 @@
+test_number,time,goal_reached,average_sii,average_rmi,average_sgi,total_time,average_cpu,collision_counter,num_nodes,path_irregularity,acc_per_segment,path_length
+0,00/00/0000 00:00:00,0,nan,nan,nan,0.0,nan,0,0,nan,nan,0

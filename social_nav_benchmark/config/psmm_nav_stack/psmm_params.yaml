@@ -1,0 +1,35 @@
+psmm_drive_node:
+  ros__parameters:
+    force_desired: 20.0
+    force_obstacle: 0.5
+    force_social: 5.0
+    cmd_vel_topic: "/cmd_vel"
+    max_vel: 0.34
+    max_vel_turn: 0.7
+    omni_drive: False
+    current_goal_topic: "/psmm_current_goal"
+
+    social_agents_topic: "/pedsim_simulator/simulated_agents"
+    odom_topic: "/odom"
+    map_topic: "/full"
+    laser_topic: "/scan"
+
+    goal_path_topic: "/global_path"
+
+hrvo_node:
+  ros__parameters:
+    force_desired: 20.0
+    force_obstacle: 0.5
+    force_social: 5.0
+    cmd_vel_topic: "/cmd_vel"
+    max_vel: 0.34
+    max_vel_turn: 0.7
+    omni_drive: False
+    current_goal_topic: "/psmm_current_goal"
+
+    social_agents_topic: "/pedsim_simulator/simulated_agents"
+    odom_topic: "/odom"
+    map_topic: "/full"
+    laser_topic: "/scan"
+
+    goal_path_topic: "/global_path"

@@ -1,0 +1,43 @@
+smf_move_base_mapper:
+  ros__parameters:
+    # Mapping
+    resolution: 0.05
+    apply_filter: False
+    add_max_ranges: False
+    add_rays: False
+    map_frame: "map"
+    fixed_frame: "odom"
+    robot_frame: "base_link"
+    # offline_octomap_path: ""
+    offline_octomap_path: "/home/samuel/ros/humble/system/src/cucr_worlds_museum/maps/map.bt"
+    visualize_free_space: True
+    mapping_max_range: 8.0
+    odometry_topic: "/odom"
+    # odometry_topic: "/pepper/odom_groundtruth"
+
+    min_z_pc: 0.15
+    max_z_pc: 1.15
+
+    rviz_timer: 0.1 # 0.0 if no visualization
+
+    minimum_range: 0.5 # -1 if no filtering is required
+    laser_scan_topic: "/scan"
+    laser_scan_frame: "laser"
+
+    point_cloud_topic: "/camera/points"
+    point_cloud_frame: "camera_link_optical"
+    # point_cloud_frame: "camera_depth_optical_frame"
+
+    # social agents config
+    social_agents_topic: "/pedsim_simulator/simulated_agents"
+    social_agent_radius: 0.4
+
+    social_relevance_validity_checking: True
+    robot_distance_view_max: 12.0
+    robot_distance_view_min: 0.1
+    robot_angle_view: 3.1
+    robot_velocity_threshold: 0.3
+
+    social_heatmap_decay_factor: 0.1
+
+    social_comfort_amplitude: 30.0
