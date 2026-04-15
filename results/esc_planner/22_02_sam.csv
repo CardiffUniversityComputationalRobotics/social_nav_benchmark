@@ -1,4 +1,0 @@
-test_number,time,goal_reached,average_sii,average_rmi,total_time,average_cpu,collision_counter,num_nodes
-1,26/02/2024 11:48:57,0,0.0,0.3981,0.0,nan,0,0
-2,26/02/2024 11:52:47,1,0.0,0.2988,162,nan,0,959
-3,26/02/2024 11:53:04,0,nan,nan,0.0,nan,0,0
