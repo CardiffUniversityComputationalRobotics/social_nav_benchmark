@@ -8,8 +8,8 @@ tidup_move_base_mapper:
     map_frame: "map"
     fixed_frame: "odom"
     robot_frame: "base_footprint"
-    offline_octomap_path: ""
-    # offline_octomap_path: "/home/sasm/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
+    #offline_octomap_path: ""
+    offline_octomap_path: "/home/sasm/ros/humble/system/src/social_nav_sims/maps/bookstore_0.1.bt"
     visualize_free_space: True
     mapping_max_range: 8.0
     odometry_topic: "/odom"
