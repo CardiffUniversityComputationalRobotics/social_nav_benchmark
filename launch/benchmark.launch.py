@@ -1,10 +1,9 @@
 from launch import LaunchDescription
-from launch_ros.substitutions import FindPackageShare
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
-from launch_ros.actions import Node
 from launch.substitutions import LaunchConfiguration
-from launch.actions import TimerAction
+from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
@@ -21,6 +20,7 @@ def generate_launch_description():
     )
 
     # ! PARAMETERS
+    nav_stack = LaunchConfiguration("nav_stack")
 
     x_goal_param = DeclareLaunchArgument(
         "x_goal",
@@ -34,19 +34,10 @@ def generate_launch_description():
         description="Y goal to request.",
     )
 
-    # ! NODES
-
-    kino_smf_requester_node = Node(
-        package="social_nav_benchmark",
-        executable="kino_smf_nav_stack_requester",
-        name="kino_smf_nav_stack_requester",
-        output="screen",
-        parameters=[
-            {
-                "x_goal": LaunchConfiguration("x_goal"),
-                "y_goal": LaunchConfiguration("y_goal"),
-            }
-        ],
+    nav_stack_param = DeclareLaunchArgument(
+        "nav_stack",
+        default_value="kino_smf",
+        description="Navigation stack name, for example kino_smf, smf, sfm or psmm.",
     )
 
     # ! EXTERNAL LAUNCH FILES
@@ -61,23 +52,28 @@ def generate_launch_description():
             [social_nav_metrics_dir, "/launch/", "metrics_recorder.launch.py"]
         ),
         launch_arguments={
-            "metrics_config_file": social_nav_benchmark_dir
-            + "/config/kino_smf_nav_stack/kino_smf_metrics.yaml"
+            "metrics_config_file": [
+                social_nav_benchmark_dir,
+                "/config/",
+                nav_stack,
+                "_nav_stack/",
+                nav_stack,
+                "_metrics.yaml",
+            ]
         }.items(),
     )
 
-    kino_smf_nav_stack_drive_launch = IncludeLaunchDescription(
+    nav_stack_drive_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             [
                 social_nav_benchmark_dir,
-                "/launch/kino_smf_nav_stack/",
-                "kino_smf_nav_stack_drive.launch.py",
+                "/launch/nav_stacks/",
+                nav_stack,
+                "_nav_stack/",
+                nav_stack,
+                "_nav_stack_drive.launch.py",
             ]
         )
-    )
-
-    kino_smf_nav_stack_drive_requester_launch_delayed = TimerAction(
-        period=10.0, actions=[kino_smf_requester_node, kino_smf_nav_stack_drive_launch]
     )
 
     # ! LAUNCH DESCRIPTION DECLARATION
@@ -85,14 +81,11 @@ def generate_launch_description():
 
     ld.add_action(x_goal_param)
     ld.add_action(y_goal_param)
-
-    # ld.add_action(kino_smf_requester_node)
+    ld.add_action(nav_stack_param)
 
     # ! LAUNCH FILES
     ld.add_action(scenario_sim_launch)
     ld.add_action(metrics_recorder_launch)
-    ld.add_action(kino_smf_nav_stack_drive_launch)
-
-    ld.add_action(kino_smf_nav_stack_drive_requester_launch_delayed)
+    ld.add_action(nav_stack_drive_launch)
 
     return ld
