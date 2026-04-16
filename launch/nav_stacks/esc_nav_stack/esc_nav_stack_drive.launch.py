@@ -19,7 +19,7 @@ def generate_launch_description():
         "mapping_config_file",
         default_value=[
             social_nav_benchmark_dir,
-            "/config/esc_nav_stack/esc_move_base_mapping.yaml",
+            "/config/nav_stacks/esc_nav_stack/esc_move_base_mapping.yaml",
         ],
         description="Configuration file for mapping.",
     )
@@ -28,7 +28,7 @@ def generate_launch_description():
         "planning_config_file",
         default_value=[
             social_nav_benchmark_dir,
-            "/config/esc_nav_stack/esc_move_base_planning.yaml",
+            "/config/nav_stacks/esc_nav_stack/esc_move_base_planning.yaml",
         ],
         description="Configuration file for planning.",
     )
@@ -37,7 +37,7 @@ def generate_launch_description():
         "control_config_file",
         default_value=[
             social_nav_benchmark_dir,
-            "/config/esc_nav_stack/esc_move_base_control.yaml",
+            "/config/nav_stacks/esc_nav_stack/esc_move_base_control.yaml",
         ],
         description="Configuration file for control.",
     )
@@ -46,7 +46,7 @@ def generate_launch_description():
         "grid_map_viz_config_file",
         default_value=[
             social_nav_benchmark_dir,
-            "/config/esc_nav_stack/grid_map_esc.yaml",
+            "/config/nav_stacks/esc_nav_stack/grid_map_esc.yaml",
         ],
         description="Configuration file for control.",
     )

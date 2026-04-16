@@ -28,7 +28,7 @@ def generate_launch_description():
             "use_sim_time": "true",
             # "autostart": autostart,
             "params_file": social_nav_benchmark_dir
-            + "/config/dwb_nav_stack/dwb_nav_params.yaml",
+            + "/config/nav_stacks/dwb_nav_stack/dwb_nav_params.yaml",
             # "use_composition": use_composition,
             # "use_respawn": use_respawn,
             "container_name": "nav2_container",

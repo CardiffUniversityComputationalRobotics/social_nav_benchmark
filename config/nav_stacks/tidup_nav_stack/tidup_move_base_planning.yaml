@@ -11,8 +11,8 @@ tidup_move_base_planner:
     dynamic_bounds: True # the bounds of the planner will change according to the start and goal configurations
     start_state: [0.0, 0.0, 0.0] # [X, Y, Yaw]
     goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
-    timer_period: 50.51
-    solving_time: 50.5
+    timer_period: 0.21
+    solving_time: 0.2
     # timer_period: 1000.51
     # solving_time: 1000.5
     # timer_period: 0.41
@@ -51,7 +51,7 @@ tidup_move_base_planner:
 
     goto_action: /tidup_goto_action
 
-    local_path_range: 10.0
+    local_path_range: 3.0
     local_reuse_last_best_solution: True
     local_use_social_heatmap: False
     use_risk_zones: False
@@ -62,10 +62,10 @@ tidup_move_base_planner:
     position_model_path: "/home/sasm/trained_model/model_xy_0.0001_final.pth"
     orientation_model_path: "/home/sasm/trained_model/model_yaw_0.1_final_artifact_mse.pth"
 
-    use_position_cnn: False
-    use_orientation_cnn: False
-    #use_position_cnn: True
-    #use_orientation_cnn: True
+    # use_position_cnn: False
+    # use_orientation_cnn: False
+    use_position_cnn: True
+    use_orientation_cnn: True
     rejection_chance: 0.5
     orientation_chance: 1.0
 
