@@ -1,10 +1,12 @@
 """Python benchmark manager node for automated navigation runs."""
 
+import math
 import os
 import random
 
 import rclpy
 from geometry_msgs.msg import PoseStamped, Twist
+from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from std_msgs.msg import Bool
 
@@ -22,9 +24,7 @@ class Benchmark(Node):
 
         from gz.msgs10 import boolean_pb2, pose_pb2
         from gz.transport13 import Node as GzNode
-        from social_nav_msgs.srv import SetReset
 
-        self._set_reset_type = SetReset
         self._pose_pb2 = pose_pb2
         self._boolean_pb2 = boolean_pb2
         self.gz_node_ = GzNode()
@@ -48,11 +48,19 @@ class Benchmark(Node):
         self.y_start_ = list(
             self.declare_parameter("y_start", [-10.0, -10.0]).value
         )
+        self.odom_topic_ = str(
+            self.declare_parameter("odom_topic", "/odom").value
+        )
+        self.goal_tolerance_ = float(
+            self.declare_parameter("goal_tolerance", 0.5).value
+        )
 
         self.goal_has_reached_ = False
-        self.waiting_for_response = False
+        self.goal_pose_ready_ = False
         self.timer_count_ = 0.0
         self.n_run_ = 0
+        self.current_goal_x_ = 0.0
+        self.current_goal_y_ = 0.0
 
         self.pose_goal_pub_ = self.create_publisher(PoseStamped, "/goal_pose", 10)
         self.cmd_vel_pub_ = self.create_publisher(Twist, "cmd_vel", 10)
@@ -61,14 +69,17 @@ class Benchmark(Node):
             "/goal_available",
             10,
         )
+        self.save_metrics_pub_ = self.create_publisher(
+            Bool,
+            "/save_metrics",
+            10,
+        )
         self.pose_goal_msg_ = PoseStamped()
 
-        self.client_ = self.create_client(self._set_reset_type, "save_metrics")
-
-        self.goal_reached_sub_ = self.create_subscription(
-            Bool,
-            "/goal_reached",
-            self.reached_callback,
+        self.odom_sub_ = self.create_subscription(
+            Odometry,
+            self.odom_topic_,
+            self.odom_callback,
             10,
         )
 
@@ -79,10 +90,6 @@ class Benchmark(Node):
 
     def timer_callback(self):
         """Advance the benchmark state machine."""
-        if self.waiting_for_response:
-            self.publish_data(False)
-            return
-
         current_time = self.get_clock().now().nanoseconds / 1e9
         self.timer_count_ = current_time - self.timer_start_
 
@@ -95,41 +102,18 @@ class Benchmark(Node):
                 rclpy.shutdown()
                 return
 
-            if not self.client_.wait_for_service(timeout_sec=0.0):
-                self.get_logger().warning(
-                    "Waiting for 'save_metrics' service."
-                )
-                return
+            save_metrics_msg = Bool()
+            save_metrics_msg.data = True
+            self.save_metrics_pub_.publish(save_metrics_msg)
 
-            request = self._set_reset_type.Request()
-            request.data = True
-            request.total_time = float(self.timer_count_)
+            self.reset_simulation()
 
-            self.waiting_for_response = True
-
-            future = self.client_.async_send_request(request)
-            future.add_done_callback(self.on_response)
+            self.goal_has_reached_ = False
+            self.timer_count_ = 0.0
+            self.timer_start_ = self.get_clock().now().nanoseconds / 1e9
+            self.n_run_ += 1
         else:
             self.publish_data(True)
-
-    def on_response(self, future):
-        """Handle the metrics service response and start the next run."""
-        try:
-            response = future.result()
-        except Exception as exc:  # pragma: no cover - depends on ROS runtime
-            self.get_logger().error(f"Failed to reset metrics state: {exc}")
-            self.waiting_for_response = False
-            return
-
-        self.get_logger().info(response.message)
-
-        self.reset_simulation()
-
-        self.waiting_for_response = False
-        self.goal_has_reached_ = False
-        self.timer_count_ = 0.0
-        self.timer_start_ = self.get_clock().now().nanoseconds / 1e9
-        self.n_run_ += 1
 
     def publish_data(self, send_data):
         """Publish the active goal data and goal-availability flag."""
@@ -142,16 +126,19 @@ class Benchmark(Node):
 
     def reset_simulation(self):
         """Choose a new start/goal pair and reset the robot in Gazebo."""
+        self.goal_pose_ready_ = False
         start_index = random.randrange(len(self.x_start_))
         goal_index = start_index
 
         while goal_index == start_index:
             goal_index = random.randrange(len(self.x_start_))
 
+        self.current_goal_x_ = float(self.x_goals_[goal_index])
+        self.current_goal_y_ = float(self.y_goals_[goal_index])
         self.pose_goal_msg_.header.stamp = self.get_clock().now().to_msg()
         self.pose_goal_msg_.header.frame_id = "map"
-        self.pose_goal_msg_.pose.position.x = float(self.x_goals_[goal_index])
-        self.pose_goal_msg_.pose.position.y = float(self.y_goals_[goal_index])
+        self.pose_goal_msg_.pose.position.x = self.current_goal_x_
+        self.pose_goal_msg_.pose.position.y = self.current_goal_y_
         self.pose_goal_msg_.pose.position.z = 0.0
         self.pose_goal_msg_.pose.orientation.x = 0.0
         self.pose_goal_msg_.pose.orientation.y = 0.0
@@ -190,10 +177,22 @@ class Benchmark(Node):
                 )
 
         self.cmd_vel_pub_.publish(Twist())
+        self.goal_pose_ready_ = True
 
-    def reached_callback(self, msg):
-        """Store whether the current goal has been reached."""
-        self.goal_has_reached_ = msg.data
+    def odom_callback(self, msg):
+        """Mark the goal as reached when odometry enters the goal region."""
+        if not self.goal_pose_ready_ or self.goal_has_reached_:
+            return
+
+        robot_x = msg.pose.pose.position.x
+        robot_y = msg.pose.pose.position.y
+        goal_distance = math.hypot(
+            robot_x - self.current_goal_x_,
+            robot_y - self.current_goal_y_,
+        )
+
+        if goal_distance <= self.goal_tolerance_:
+            self.goal_has_reached_ = True
 
     def _log_benchmark_finished(self):
         """Print the same completion banner as the C++ implementation."""

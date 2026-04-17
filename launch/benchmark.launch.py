@@ -94,7 +94,6 @@ def generate_launch_description():
         output="screen",
         parameters=[
             LaunchConfiguration("benchmark_config_file"),
-            {"nav_stack": nav_stack},
         ],
     )
 
