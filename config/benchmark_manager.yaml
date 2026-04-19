@@ -1,0 +1,8 @@
+benchmark_manager_node:
+  ros__parameters:
+    max_run_time: 600.0
+    max_n_runs: 150
+    robot: stretch
+    scenario_pose_file: ""
+    goal_reached_topic: "/goal_reached"
+    goal_publish_delay: 2.0

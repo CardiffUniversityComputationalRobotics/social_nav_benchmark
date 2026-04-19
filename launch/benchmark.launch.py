@@ -21,18 +21,10 @@ def generate_launch_description():
 
     # ! PARAMETERS
     nav_stack = LaunchConfiguration("nav_stack")
-
-    x_goal_param = DeclareLaunchArgument(
-        "x_goal",
-        default_value="0.0",
-        description="X goal to request.",
-    )
-
-    y_goal_param = DeclareLaunchArgument(
-        "y_goal",
-        default_value="0.0",
-        description="Y goal to request.",
-    )
+    robot = LaunchConfiguration("robot")
+    scenario = LaunchConfiguration("scenario")
+    max_n_runs = LaunchConfiguration("max_n_runs")
+    scenario_pose_file = LaunchConfiguration("scenario_pose_file")
 
     nav_stack_param = DeclareLaunchArgument(
         "nav_stack",
@@ -40,6 +32,35 @@ def generate_launch_description():
         description=(
             "Navigation stack name, for example kino_smf, smf, sfm or psmm."
         ),
+    )
+
+    robot_param = DeclareLaunchArgument(
+        "robot",
+        default_value="stretch",
+        description="Robot name used both in simulation and benchmark resets.",
+    )
+
+    scenario_param = DeclareLaunchArgument(
+        "scenario",
+        default_value="small_house",
+        description="Scenario name used for the simulator world and pose set.",
+    )
+
+    max_n_runs_param = DeclareLaunchArgument(
+        "max_n_runs",
+        default_value="150",
+        description="Number of benchmark runs to execute.",
+    )
+
+    scenario_pose_file_param = DeclareLaunchArgument(
+        "scenario_pose_file",
+        default_value=[
+            social_nav_benchmark_dir,
+            "/config/scenarios_poses/scenario_",
+            scenario,
+            ".yaml",
+        ],
+        description="Scenario pose file consumed by the benchmark manager.",
     )
 
     benchmark_config_file_param = DeclareLaunchArgument(
@@ -55,7 +76,11 @@ def generate_launch_description():
     scenario_sim_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             [social_nav_sims_dir, "/launch/", "scenario_sim.launch.py"]
-        )
+        ),
+        launch_arguments={
+            "robot": robot,
+            "version": scenario,
+        }.items(),
     )
 
     metrics_recorder_launch = IncludeLaunchDescription(
@@ -94,15 +119,22 @@ def generate_launch_description():
         output="screen",
         parameters=[
             LaunchConfiguration("benchmark_config_file"),
+            {
+                "robot": robot,
+                "max_n_runs": max_n_runs,
+                "scenario_pose_file": scenario_pose_file,
+            },
         ],
     )
 
     # ! LAUNCH DESCRIPTION DECLARATION
     ld = LaunchDescription()
 
-    ld.add_action(x_goal_param)
-    ld.add_action(y_goal_param)
     ld.add_action(nav_stack_param)
+    ld.add_action(robot_param)
+    ld.add_action(scenario_param)
+    ld.add_action(max_n_runs_param)
+    ld.add_action(scenario_pose_file_param)
     ld.add_action(benchmark_config_file_param)
 
     # ! LAUNCH FILES

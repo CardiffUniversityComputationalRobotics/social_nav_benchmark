@@ -1,12 +1,11 @@
 """Python benchmark manager node for automated navigation runs."""
 
-import math
 import os
 import random
+import yaml
 
 import rclpy
 from geometry_msgs.msg import PoseStamped, Twist
-from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from std_msgs.msg import Bool
 
@@ -36,29 +35,25 @@ class Benchmark(Node):
         self.robot_ = str(
             self.declare_parameter("robot", "stretch").value
         )
-        self.x_goals_ = list(
-            self.declare_parameter("x_goals", [-9.6, -9.6]).value
+        self.scenario_pose_file_ = str(
+            self.declare_parameter("scenario_pose_file", "").value
         )
-        self.y_goals_ = list(
-            self.declare_parameter("y_goals", [-17.39, -17.39]).value
+        self.goal_reached_topic_ = str(
+            self.declare_parameter("goal_reached_topic", "/goal_reached").value
         )
-        self.x_start_ = list(
-            self.declare_parameter("x_start", [-10.0, -10.0]).value
+        self.goal_publish_delay_ = float(
+            self.declare_parameter("goal_publish_delay", 2.0).value
         )
-        self.y_start_ = list(
-            self.declare_parameter("y_start", [-10.0, -10.0]).value
-        )
-        self.odom_topic_ = str(
-            self.declare_parameter("odom_topic", "/odom").value
-        )
-        self.goal_tolerance_ = float(
-            self.declare_parameter("goal_tolerance", 0.5).value
-        )
+        self.positions_ = self._load_scenario_positions()
 
         self.goal_has_reached_ = False
-        self.goal_pose_ready_ = False
+        self.goal_sent_ = False
         self.timer_count_ = 0.0
         self.n_run_ = 0
+        self.goal_publish_time_ = 0.0
+        self.timer_start_ = 0.0
+        self.current_start_x_ = 0.0
+        self.current_start_y_ = 0.0
         self.current_goal_x_ = 0.0
         self.current_goal_y_ = 0.0
 
@@ -76,66 +71,62 @@ class Benchmark(Node):
         )
         self.pose_goal_msg_ = PoseStamped()
 
-        self.odom_sub_ = self.create_subscription(
-            Odometry,
-            self.odom_topic_,
-            self.odom_callback,
+        self.goal_reached_sub_ = self.create_subscription(
+            Bool,
+            self.goal_reached_topic_,
+            self.goal_reached_callback,
             10,
         )
 
         self.reset_simulation()
 
         self.timer_ = self.create_timer(0.1, self.timer_callback)
-        self.timer_start_ = self.get_clock().now().nanoseconds / 1e9
 
     def timer_callback(self):
         """Advance the benchmark state machine."""
         current_time = self.get_clock().now().nanoseconds / 1e9
+
+        if not self.goal_sent_:
+            self.publish_data(False)
+            if current_time >= self.goal_publish_time_:
+                self.publish_goal()
+                self.goal_sent_ = True
+                self.timer_start_ = current_time
+            return
+
         self.timer_count_ = current_time - self.timer_start_
 
         if self.timer_count_ >= self.seconds_to_run_ or self.goal_has_reached_:
-            self.publish_data(False)
-            self.get_logger().warning("Reseting the Navigation system")
-
-            if self.n_run_ > self.max_n_runs_:
-                self._log_benchmark_finished()
-                rclpy.shutdown()
-                return
-
-            save_metrics_msg = Bool()
-            save_metrics_msg.data = True
-            self.save_metrics_pub_.publish(save_metrics_msg)
-
-            self.reset_simulation()
-
-            self.goal_has_reached_ = False
-            self.timer_count_ = 0.0
-            self.timer_start_ = self.get_clock().now().nanoseconds / 1e9
-            self.n_run_ += 1
+            self.finish_run()
         else:
             self.publish_data(True)
 
     def publish_data(self, send_data):
-        """Publish the active goal data and goal-availability flag."""
+        """Publish the goal-availability flag for the current run."""
         answer = Bool()
         answer.data = send_data
         self.goal_available_pub_.publish(answer)
 
-        if send_data:
-            self.pose_goal_pub_.publish(self.pose_goal_msg_)
+    def publish_goal(self):
+        """Publish the prepared goal pose after the reset delay."""
+        self.pose_goal_msg_.header.stamp = self.get_clock().now().to_msg()
+        self.pose_goal_pub_.publish(self.pose_goal_msg_)
+        self.publish_data(True)
+        self.get_logger().info(
+            "Published goal pose "
+            f"({self.current_goal_x_:.2f}, {self.current_goal_y_:.2f})"
+        )
 
     def reset_simulation(self):
         """Choose a new start/goal pair and reset the robot in Gazebo."""
-        self.goal_pose_ready_ = False
-        start_index = random.randrange(len(self.x_start_))
+        start_index = random.randrange(len(self.positions_))
         goal_index = start_index
 
         while goal_index == start_index:
-            goal_index = random.randrange(len(self.x_start_))
+            goal_index = random.randrange(len(self.positions_))
 
-        self.current_goal_x_ = float(self.x_goals_[goal_index])
-        self.current_goal_y_ = float(self.y_goals_[goal_index])
-        self.pose_goal_msg_.header.stamp = self.get_clock().now().to_msg()
+        self.current_start_x_, self.current_start_y_ = self.positions_[start_index]
+        self.current_goal_x_, self.current_goal_y_ = self.positions_[goal_index]
         self.pose_goal_msg_.header.frame_id = "map"
         self.pose_goal_msg_.pose.position.x = self.current_goal_x_
         self.pose_goal_msg_.pose.position.y = self.current_goal_y_
@@ -147,8 +138,8 @@ class Benchmark(Node):
 
         request = self._pose_pb2.Pose()
         request.name = self.robot_
-        request.position.x = float(self.x_start_[start_index])
-        request.position.y = float(self.y_start_[start_index])
+        request.position.x = self.current_start_x_
+        request.position.y = self.current_start_y_
         request.orientation.x = 0.0
         request.orientation.y = 0.0
         request.orientation.z = 1.0
@@ -177,22 +168,71 @@ class Benchmark(Node):
                 )
 
         self.cmd_vel_pub_.publish(Twist())
-        self.goal_pose_ready_ = True
-
-    def odom_callback(self, msg):
-        """Mark the goal as reached when odometry enters the goal region."""
-        if not self.goal_pose_ready_ or self.goal_has_reached_:
-            return
-
-        robot_x = msg.pose.pose.position.x
-        robot_y = msg.pose.pose.position.y
-        goal_distance = math.hypot(
-            robot_x - self.current_goal_x_,
-            robot_y - self.current_goal_y_,
+        self.goal_has_reached_ = False
+        self.goal_sent_ = False
+        self.timer_count_ = 0.0
+        self.goal_publish_time_ = (
+            self.get_clock().now().nanoseconds / 1e9
+        ) + self.goal_publish_delay_
+        self.publish_data(False)
+        self.get_logger().info(
+            "Relocated robot to "
+            f"({self.current_start_x_:.2f}, {self.current_start_y_:.2f}) "
+            "and prepared next goal "
+            f"({self.current_goal_x_:.2f}, {self.current_goal_y_:.2f})"
         )
 
-        if goal_distance <= self.goal_tolerance_:
-            self.goal_has_reached_ = True
+    def goal_reached_callback(self, msg):
+        """Mark the run as complete when the goal-reached topic reports success."""
+        if not self.goal_sent_ or not msg.data:
+            return
+
+        self.goal_has_reached_ = True
+
+    def finish_run(self):
+        """Save metrics for the finished run and advance the benchmark."""
+        self.publish_data(False)
+        self.get_logger().warning("Reseting the Navigation system")
+
+        save_metrics_msg = Bool()
+        save_metrics_msg.data = True
+        self.save_metrics_pub_.publish(save_metrics_msg)
+
+        self.n_run_ += 1
+        if self.n_run_ >= self.max_n_runs_:
+            self._log_benchmark_finished()
+            rclpy.shutdown()
+            return
+
+        self.reset_simulation()
+
+    def _load_scenario_positions(self):
+        """Load benchmark poses from the selected scenario YAML file."""
+        if not self.scenario_pose_file_:
+            raise ValueError("scenario_pose_file parameter must be set.")
+
+        with open(self.scenario_pose_file_, "r", encoding="utf-8") as stream:
+            scenario_data = yaml.safe_load(stream) or {}
+
+        positions = scenario_data.get("positions", [])
+        if len(positions) < 2:
+            raise ValueError(
+                "Scenario pose file must define at least two positions."
+            )
+
+        parsed_positions = []
+        for index, position in enumerate(positions):
+            if not isinstance(position, list) or len(position) < 2:
+                raise ValueError(
+                    "Each scenario position must be a two-value list. "
+                    f"Invalid entry at index {index}: {position}"
+                )
+            parsed_positions.append((float(position[0]), float(position[1])))
+
+        self.get_logger().info(
+            f"Loaded {len(parsed_positions)} poses from {self.scenario_pose_file_}"
+        )
+        return parsed_positions
 
     def _log_benchmark_finished(self):
         """Print the same completion banner as the C++ implementation."""
