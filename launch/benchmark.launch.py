@@ -20,11 +20,32 @@ def generate_launch_description():
     ).find("social_nav_benchmark")
 
     # ! PARAMETERS
+    scenario = LaunchConfiguration("scenario")
+    version = LaunchConfiguration("version")
     nav_stack = LaunchConfiguration("nav_stack")
     robot = LaunchConfiguration("robot")
-    scenario = LaunchConfiguration("scenario")
     max_n_runs = LaunchConfiguration("max_n_runs")
+    max_run_time = LaunchConfiguration("max_run_time")
     scenario_pose_file = LaunchConfiguration("scenario_pose_file")
+    metrics_config_file = LaunchConfiguration("metrics_config_file")
+
+    scenario_param = DeclareLaunchArgument(
+        "scenario",
+        default_value="small_house",
+        description=(
+            "Deprecated alias for version. It selects the simulator world "
+            "and scenario pose set when version is not explicitly provided."
+        ),
+    )
+
+    version_param = DeclareLaunchArgument(
+        "version",
+        default_value=scenario,
+        description=(
+            "Scenario version used by the simulator and to choose the "
+            "scenario pose file."
+        ),
+    )
 
     nav_stack_param = DeclareLaunchArgument(
         "nav_stack",
@@ -40,16 +61,16 @@ def generate_launch_description():
         description="Robot name used both in simulation and benchmark resets.",
     )
 
-    scenario_param = DeclareLaunchArgument(
-        "scenario",
-        default_value="small_house",
-        description="Scenario name used for the simulator world and pose set.",
-    )
-
     max_n_runs_param = DeclareLaunchArgument(
         "max_n_runs",
         default_value="150",
         description="Number of benchmark runs to execute.",
+    )
+
+    max_run_time_param = DeclareLaunchArgument(
+        "max_run_time",
+        default_value="600.0",
+        description="Maximum time in seconds allowed for each benchmark run.",
     )
 
     scenario_pose_file_param = DeclareLaunchArgument(
@@ -57,10 +78,23 @@ def generate_launch_description():
         default_value=[
             social_nav_benchmark_dir,
             "/config/scenarios_poses/scenario_",
-            scenario,
+            version,
             ".yaml",
         ],
         description="Scenario pose file consumed by the benchmark manager.",
+    )
+
+    metrics_config_file_param = DeclareLaunchArgument(
+        "metrics_config_file",
+        default_value=[
+            social_nav_benchmark_dir,
+            "/config/nav_stacks/",
+            nav_stack,
+            "_nav_stack/",
+            nav_stack,
+            "_metrics.yaml",
+        ],
+        description="Metrics recorder parameter file selected from the nav stack.",
     )
 
     benchmark_config_file_param = DeclareLaunchArgument(
@@ -79,7 +113,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             "robot": robot,
-            "version": scenario,
+            "version": version,
         }.items(),
     )
 
@@ -87,16 +121,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             [social_nav_metrics_dir, "/launch/", "metrics_recorder.launch.py"]
         ),
-        launch_arguments={
-            "metrics_config_file": [
-                social_nav_benchmark_dir,
-                "/config/nav_stacks/",
-                nav_stack,
-                "_nav_stack/",
-                nav_stack,
-                "_metrics.yaml",
-            ]
-        }.items(),
+        launch_arguments={"metrics_config_file": metrics_config_file}.items(),
     )
 
     nav_stack_drive_launch = IncludeLaunchDescription(
@@ -122,6 +147,7 @@ def generate_launch_description():
             {
                 "robot": robot,
                 "max_n_runs": max_n_runs,
+                "max_run_time": max_run_time,
                 "scenario_pose_file": scenario_pose_file,
             },
         ],
@@ -130,11 +156,14 @@ def generate_launch_description():
     # ! LAUNCH DESCRIPTION DECLARATION
     ld = LaunchDescription()
 
+    ld.add_action(scenario_param)
+    ld.add_action(version_param)
     ld.add_action(nav_stack_param)
     ld.add_action(robot_param)
-    ld.add_action(scenario_param)
     ld.add_action(max_n_runs_param)
+    ld.add_action(max_run_time_param)
     ld.add_action(scenario_pose_file_param)
+    ld.add_action(metrics_config_file_param)
     ld.add_action(benchmark_config_file_param)
 
     # ! LAUNCH FILES
