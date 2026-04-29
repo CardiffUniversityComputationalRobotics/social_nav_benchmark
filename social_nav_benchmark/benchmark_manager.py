@@ -8,7 +8,7 @@ import rclpy
 from geometry_msgs.msg import PoseStamped, Twist
 from rclpy.node import Node
 from std_msgs.msg import Bool
-
+import time
 # Gazebo's generated protobuf bindings in this environment require the
 # pure-Python protobuf implementation.
 os.environ.setdefault("PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION", "python")
@@ -42,15 +42,21 @@ class Benchmark(Node):
             self.declare_parameter("goal_reached_topic", "/goal_reached").value
         )
         self.goal_publish_delay_ = float(
-            self.declare_parameter("goal_publish_delay", 2.0).value
+            self.declare_parameter("goal_publish_delay", 20.0).value
+        )
+        self.reset_retry_period_ = float(
+            self.declare_parameter("reset_retry_period", 5.0).value
         )
         self.positions_ = self._load_scenario_positions()
 
         self.goal_has_reached_ = False
         self.goal_sent_ = False
+        self.reset_pending_ = True
         self.timer_count_ = 0.0
         self.n_run_ = 0
         self.goal_publish_time_ = 0.0
+        self.next_reset_attempt_time_ = 0.0
+        self.waiting_for_gazebo_ = False
         self.timer_start_ = 0.0
         self.current_start_x_ = 0.0
         self.current_start_y_ = 0.0
@@ -78,16 +84,35 @@ class Benchmark(Node):
             10,
         )
 
-        self.reset_simulation()
-
         self.timer_ = self.create_timer(0.1, self.timer_callback)
 
     def timer_callback(self):
         """Advance the benchmark state machine."""
         current_time = self.get_clock().now().nanoseconds / 1e9
 
+        if self.reset_pending_:
+            self.publish_goal_available(False)
+            if current_time < self.next_reset_attempt_time_:
+                return
+
+            if self.reset_simulation():
+                self.reset_pending_ = False
+                self.waiting_for_gazebo_ = False
+                self.get_logger().info(
+                    "Gazebo is ready. Benchmark manager is starting the run."
+                )
+            else:
+                self.next_reset_attempt_time_ = current_time + self.reset_retry_period_
+                if not self.waiting_for_gazebo_:
+                    self.waiting_for_gazebo_ = True
+                    self.get_logger().info(
+                        "Waiting for Gazebo to finish starting before relocating "
+                        f"{self.robot_}."
+                    )
+            return
+
         if not self.goal_sent_:
-            self.publish_data(False)
+            self.publish_goal_available(False)
             if current_time >= self.goal_publish_time_:
                 self.publish_goal()
                 self.goal_sent_ = True
@@ -99,9 +124,9 @@ class Benchmark(Node):
         if self.timer_count_ >= self.seconds_to_run_ or self.goal_has_reached_:
             self.finish_run()
         else:
-            self.publish_data(True)
+            self.publish_goal_available(True)
 
-    def publish_data(self, send_data):
+    def publish_goal_available(self, send_data):
         """Publish the goal-availability flag for the current run."""
         answer = Bool()
         answer.data = send_data
@@ -111,14 +136,14 @@ class Benchmark(Node):
         """Publish the prepared goal pose after the reset delay."""
         self.pose_goal_msg_.header.stamp = self.get_clock().now().to_msg()
         self.pose_goal_pub_.publish(self.pose_goal_msg_)
-        self.publish_data(True)
+        self.publish_goal_available(True)
         self.get_logger().info(
             "Published goal pose "
             f"({self.current_goal_x_:.2f}, {self.current_goal_y_:.2f})"
         )
 
-    def reset_simulation(self):
-        """Choose a new start/goal pair and reset the robot in Gazebo."""
+    def _prepare_next_run(self):
+        """Choose a new start/goal pair and prepare the next run."""
         start_index = random.randrange(len(self.positions_))
         goal_index = start_index
 
@@ -136,10 +161,16 @@ class Benchmark(Node):
         self.pose_goal_msg_.pose.orientation.z = 0.0
         self.pose_goal_msg_.pose.orientation.w = 1.0
 
+    def reset_simulation(self):
+        """Reset the robot in Gazebo and prepare the next benchmark run."""
+        time.sleep(10)
+        self._prepare_next_run()
+
         request = self._pose_pb2.Pose()
         request.name = self.robot_
         request.position.x = self.current_start_x_
         request.position.y = self.current_start_y_
+        request.position.z = 0.1
         request.orientation.x = 0.0
         request.orientation.y = 0.0
         request.orientation.z = 1.0
@@ -154,33 +185,34 @@ class Benchmark(Node):
                 1000,
             )
         except Exception as exc:  # pragma: no cover
-            self.get_logger().error(
+            self.get_logger().warning(
                 f"Failed to request Gazebo pose reset for {self.robot_}: {exc}"
             )
+            return False
         else:
-            if executed and response.data:
-                self.get_logger().info(
-                    f"Successfully moved {self.robot_} in Gazebo Sim"
-                )
-            else:
-                self.get_logger().error(
-                    f"Failed to move {self.robot_} in Gazebo Sim"
-                )
+            if not executed or not response.data:
+                return False
+
+            self.get_logger().info(
+                f"Successfully moved {self.robot_} in Gazebo Sim"
+            )
 
         self.cmd_vel_pub_.publish(Twist())
         self.goal_has_reached_ = False
         self.goal_sent_ = False
         self.timer_count_ = 0.0
+        self.next_reset_attempt_time_ = 0.0
         self.goal_publish_time_ = (
             self.get_clock().now().nanoseconds / 1e9
         ) + self.goal_publish_delay_
-        self.publish_data(False)
+        self.publish_goal_available(False)
         self.get_logger().info(
             "Relocated robot to "
             f"({self.current_start_x_:.2f}, {self.current_start_y_:.2f}) "
             "and prepared next goal "
             f"({self.current_goal_x_:.2f}, {self.current_goal_y_:.2f})"
         )
+        return True
 
     def goal_reached_callback(self, msg):
         """Mark the run as complete when the goal-reached topic reports success."""
@@ -191,7 +223,7 @@ class Benchmark(Node):
 
     def finish_run(self):
         """Save metrics for the finished run and advance the benchmark."""
-        self.publish_data(False)
+        self.publish_goal_available(False)
         self.get_logger().warning("Reseting the Navigation system")
 
         save_metrics_msg = Bool()
@@ -204,7 +236,7 @@ class Benchmark(Node):
             rclpy.shutdown()
             return
 
-        self.reset_simulation()
+        self.reset_pending_ = True
 
     def _load_scenario_positions(self):
         """Load benchmark poses from the selected scenario YAML file."""

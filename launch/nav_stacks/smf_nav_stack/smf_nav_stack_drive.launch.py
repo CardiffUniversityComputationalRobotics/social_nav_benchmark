@@ -53,7 +53,7 @@ def generate_launch_description():
 
     # ! NODES
     mapping_node = TimerAction(
-        period=5.0,
+        period=30.0,
         actions=[
             Node(
                 package="smf_move_base_mapping",
@@ -66,31 +66,46 @@ def generate_launch_description():
         ],
     )
 
-    planning_node = Node(
-        package="smf_move_base_planning",
-        executable="smf_move_base_planner",
-        name="smf_move_base_planner",
-        output="screen",
-        parameters=[LaunchConfiguration("planning_config_file")],
-        on_exit=Shutdown(),
-        emulate_tty=True,
+    planning_node = TimerAction(
+        period=30.0,
+        actions=[
+            Node(
+                package="smf_move_base_planning",
+                executable="smf_move_base_planner",
+                name="smf_move_base_planner",
+                output="screen",
+                parameters=[LaunchConfiguration("planning_config_file")],
+                on_exit=Shutdown(),
+                emulate_tty=True,
+            )
+        ],
     )
 
-    control_node = Node(
-        package="smf_move_base_control",
-        executable="base_controller",
-        name="smf_move_base_controller",
-        output="screen",
-        parameters=[LaunchConfiguration("control_config_file")],
-        on_exit=Shutdown(),
+    control_node = TimerAction(
+        period=30.0,
+        actions=[
+            Node(
+                package="smf_move_base_control",
+                executable="base_controller",
+                name="smf_move_base_controller",
+                output="screen",
+                parameters=[LaunchConfiguration("control_config_file")],
+                on_exit=Shutdown(),
+            )
+        ],
     )
 
-    grid_map_viz_node = Node(
-        package="grid_map_visualization",
-        executable="grid_map_visualization",
-        name="grid_map_visualization",
-        output="screen",
-        parameters=[LaunchConfiguration("grid_map_viz_config_file")],
+    grid_map_viz_node = TimerAction(
+        period=30.0,
+        actions=[
+            Node(
+                package="grid_map_visualization",
+                executable="grid_map_visualization",
+                name="grid_map_visualization",
+                output="screen",
+                parameters=[LaunchConfiguration("grid_map_viz_config_file")],
+            )
+        ],
     )
 
     # ! LAUNCH DESCRIPTION DECLARATION
