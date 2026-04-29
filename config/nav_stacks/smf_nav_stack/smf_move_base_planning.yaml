@@ -30,8 +30,8 @@ smf_move_base_planner:
     octomap_service: /octomap_binary
     robot_base_radius: 0.4
 
-    odometry_topic: /odom
-    query_goal_topic: /smf_move_base_planner/query_goal
+    odometry_topic: /odom_groundtruth
+    query_goal_topic: /goal_pose
     solution_path_topic: /smf_move_base_planner/solution_path
 
     goto_action: /smf_goto_action
@@ -42,3 +42,5 @@ smf_move_base_planner:
     use_risk_zones: False
 
     grid_map_service: "/get_grid_map"
+
+    erase_map_topic: "/smf_move_base_mapper/erase_map"

@@ -12,7 +12,7 @@ smf_move_base_mapper:
     # offline_octomap_path: "/home/steven/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
     visualize_free_space: True
     mapping_max_range: 8.0
-    odometry_topic: "/odom"
+    odometry_topic: "/odom_groundtruth"
     # odometry_topic: "/pepper/odom_groundtruth"
 
     min_z_pc: 0.15
@@ -22,10 +22,10 @@ smf_move_base_mapper:
 
     minimum_range: 0.5 # -1 if no filtering is required
     laser_scan_topic: "/scan"
-    laser_scan_frame: "lidar_link"
+    laser_scan_frame: "stretch/link_laser/lidar"
 
-    point_cloud_topic: "/depth_camera/depth/points"
-    point_cloud_frame: "depth_camera_optical"
+    point_cloud_topic: "/camera/points"
+    point_cloud_frame: "camera_link_optical"
 
     # social agents config
     social_agents_topic: "/pedsim_simulator/simulated_agents"
@@ -40,3 +40,5 @@ smf_move_base_mapper:
     social_heatmap_decay_factor: 0.1
 
     social_comfort_amplitude: 30.0
+
+    erase_map_topic: "/smf_move_base_mapper/erase_map"

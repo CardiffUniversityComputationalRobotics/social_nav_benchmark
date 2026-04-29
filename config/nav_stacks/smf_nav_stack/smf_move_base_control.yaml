@@ -9,6 +9,6 @@ smf_move_base_controller:
     # soon this will be changed to the local path solution
     control_path_topic: /smf_move_base_planner/solution_path
     control_output_topic: /cmd_vel
-    odometry_topic: /odom
+    odometry_topic: /odom_groundtruth
     xy_goal_tolerance: 0.2
     yaw_goal_tolerance: 0.2
