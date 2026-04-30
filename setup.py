@@ -1,20 +1,9 @@
 import os
 from setuptools import find_packages, setup
 
+
 package_name = "social_nav_benchmark"
-nav_stack_names = (
-    "tidup",
-    "smf",
-    "esc",
-    "kino_smf",
-    "sfm",
-    "psmm",
-    "cadrl",
-    "dwb",
-    "hateb",
-    "navistar",
-    "drlvo",
-)
+
 
 def collect_data_files(source_dir, install_dir, suffixes):
     collected_data_files = []
@@ -61,16 +50,8 @@ data_files.extend(
 )
 
 console_scripts = [
-    (
-        f"{nav_stack_name}_nav_stack_requester = "
-        f"social_nav_benchmark.{nav_stack_name}_nav_stack."
-        f"{nav_stack_name}_nav_stack_requester:main"
-    )
-    for nav_stack_name in nav_stack_names
+    "benchmark_manager = social_nav_benchmark.benchmark_manager:main",
 ]
-console_scripts.append(
-    "benchmark_manager = social_nav_benchmark.benchmark_manager:main"
-)
 
 setup(
     name=package_name,
