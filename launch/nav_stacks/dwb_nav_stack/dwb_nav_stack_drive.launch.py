@@ -21,7 +21,7 @@ def generate_launch_description():
 
     navigation_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            [social_nav_benchmark_dir, "/launch/dwb_nav_stack/navigation.launch.py"]
+            [nav2_bringup_dir, "/launch/navigation_launch.py"]
         ),
         launch_arguments={
             # "namespace": namespace,

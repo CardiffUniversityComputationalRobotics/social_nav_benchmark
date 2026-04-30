@@ -1,14 +1,10 @@
-from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch_ros.substitutions import FindPackageShare
-from launch.actions import DeclareLaunchArgument, Shutdown
-from launch_ros.actions import Node
-from launch.substitutions import LaunchConfiguration
-from launch.actions import TimerAction
-from launch import LaunchDescription
-from launch_ros.substitutions import FindPackageShare
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import Shutdown, TimerAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.actions import IncludeLaunchDescription
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
@@ -40,15 +36,6 @@ def generate_launch_description():
             "/config/nav_stacks/cadrl_nav_stack/esc_move_base_planning.yaml",
         ],
         description="Configuration file for planning.",
-    )
-
-    sfm_config_file_param = DeclareLaunchArgument(
-        "sfm_config_file",
-        default_value=[
-            social_nav_benchmark_dir,
-            "/config/nav_stacks/sfm_nav_stack/sfm_params.yaml",
-        ],
-        description="Configuration file for SFM drive.",
     )
 
     grid_map_viz_config_file_param = DeclareLaunchArgument(
