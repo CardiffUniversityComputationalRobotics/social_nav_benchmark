@@ -1,17 +1,14 @@
 """Python benchmark manager node for automated navigation runs."""
 
-import os
 import random
 import yaml
 
 import rclpy
 from geometry_msgs.msg import PoseStamped, Twist
 from rclpy.node import Node
+from ros_gz_interfaces.msg import Entity
+from ros_gz_interfaces.srv import SetEntityPose
 from std_msgs.msg import Bool
-import time
-# Gazebo's generated protobuf bindings in this environment require the
-# pure-Python protobuf implementation.
-os.environ.setdefault("PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION", "python")
 
 
 class Benchmark(Node):
@@ -20,13 +17,6 @@ class Benchmark(Node):
     def __init__(self):
         """Initialise the benchmark manager node."""
         super().__init__("benchmark_manager_node")
-
-        from gz.msgs10 import boolean_pb2, pose_pb2
-        from gz.transport13 import Node as GzNode
-
-        self._pose_pb2 = pose_pb2
-        self._boolean_pb2 = boolean_pb2
-        self.gz_node_ = GzNode()
 
         self.seconds_to_run_ = float(
             self.declare_parameter("max_run_time", 600.0).value
@@ -47,6 +37,18 @@ class Benchmark(Node):
         self.reset_retry_period_ = float(
             self.declare_parameter("reset_retry_period", 5.0).value
         )
+        self.respawn_delay_after_goal_ = float(
+            self.declare_parameter("respawn_delay_after_goal", 5.0).value
+        )
+        self.respawn_service_name_ = str(
+            self.declare_parameter(
+                "respawn_service_name",
+                "/respawn_robot",
+            ).value
+        )
+        self.respawn_request_timeout_ = float(
+            self.declare_parameter("respawn_request_timeout", 2.0).value
+        )
         self.positions_ = self._load_scenario_positions()
 
         self.goal_has_reached_ = False
@@ -56,14 +58,20 @@ class Benchmark(Node):
         self.n_run_ = 0
         self.goal_publish_time_ = 0.0
         self.next_reset_attempt_time_ = 0.0
-        self.waiting_for_gazebo_ = False
+        self.waiting_for_respawn_service_ = False
+        self.respawn_future_ = None
+        self.respawn_request_time_ = 0.0
         self.timer_start_ = 0.0
         self.current_start_x_ = 0.0
         self.current_start_y_ = 0.0
         self.current_goal_x_ = 0.0
         self.current_goal_y_ = 0.0
 
-        self.pose_goal_pub_ = self.create_publisher(PoseStamped, "/goal_pose", 10)
+        self.pose_goal_pub_ = self.create_publisher(
+            PoseStamped,
+            "/goal_pose",
+            10,
+        )
         self.cmd_vel_pub_ = self.create_publisher(Twist, "cmd_vel", 10)
         self.goal_available_pub_ = self.create_publisher(
             Bool,
@@ -76,6 +84,10 @@ class Benchmark(Node):
             10,
         )
         self.pose_goal_msg_ = PoseStamped()
+        self.respawn_client_ = self.create_client(
+            SetEntityPose,
+            self.respawn_service_name_,
+        )
 
         self.goal_reached_sub_ = self.create_subscription(
             Bool,
@@ -92,21 +104,30 @@ class Benchmark(Node):
 
         if self.reset_pending_:
             self.publish_goal_available(False)
+            if self.respawn_future_ is not None:
+                if self._handle_respawn_response(current_time):
+                    self.reset_pending_ = False
+                    self.waiting_for_respawn_service_ = False
+                    self.get_logger().info(
+                        "Respawn service completed. Benchmark manager is "
+                        "starting the run."
+                    )
+                return
+
             if current_time < self.next_reset_attempt_time_:
                 return
 
-            if self.reset_simulation():
-                self.reset_pending_ = False
-                self.waiting_for_gazebo_ = False
-                self.get_logger().info(
-                    "Gazebo is ready. Benchmark manager is starting the run."
-                )
+            if self._send_respawn_request(current_time):
+                self.waiting_for_respawn_service_ = False
             else:
-                self.next_reset_attempt_time_ = current_time + self.reset_retry_period_
-                if not self.waiting_for_gazebo_:
-                    self.waiting_for_gazebo_ = True
+                self.next_reset_attempt_time_ = (
+                    current_time + self.reset_retry_period_
+                )
+                if not self.waiting_for_respawn_service_:
+                    self.waiting_for_respawn_service_ = True
                     self.get_logger().info(
-                        "Waiting for Gazebo to finish starting before relocating "
+                        "Waiting for respawn service "
+                        f"{self.respawn_service_name_} before relocating "
                         f"{self.robot_}."
                     )
             return
@@ -122,7 +143,7 @@ class Benchmark(Node):
         self.timer_count_ = current_time - self.timer_start_
 
         if self.timer_count_ >= self.seconds_to_run_ or self.goal_has_reached_:
-            self.finish_run()
+            self.finish_run(current_time)
         else:
             self.publish_goal_available(True)
 
@@ -150,8 +171,12 @@ class Benchmark(Node):
         while goal_index == start_index:
             goal_index = random.randrange(len(self.positions_))
 
-        self.current_start_x_, self.current_start_y_ = self.positions_[start_index]
-        self.current_goal_x_, self.current_goal_y_ = self.positions_[goal_index]
+        self.current_start_x_, self.current_start_y_ = self.positions_[
+            start_index
+        ]
+        self.current_goal_x_, self.current_goal_y_ = self.positions_[
+            goal_index
+        ]
         self.pose_goal_msg_.header.frame_id = "map"
         self.pose_goal_msg_.pose.position.x = self.current_goal_x_
         self.pose_goal_msg_.pose.position.y = self.current_goal_y_
@@ -161,67 +186,101 @@ class Benchmark(Node):
         self.pose_goal_msg_.pose.orientation.z = 0.0
         self.pose_goal_msg_.pose.orientation.w = 1.0
 
-    def reset_simulation(self):
-        """Reset the robot in Gazebo and prepare the next benchmark run."""
-        time.sleep(10)
+    def _send_respawn_request(self, current_time):
+        """Send an asynchronous request to respawn the robot at a new pose."""
+        if not self.respawn_client_.wait_for_service(timeout_sec=0.0):
+            return False
+
         self._prepare_next_run()
 
-        request = self._pose_pb2.Pose()
-        request.name = self.robot_
-        request.position.x = self.current_start_x_
-        request.position.y = self.current_start_y_
-        request.position.z = 0.1
-        request.orientation.x = 0.0
-        request.orientation.y = 0.0
-        request.orientation.z = 1.0
-        request.orientation.w = 0.0
+        request = SetEntityPose.Request()
+        request.entity.name = self.robot_
+        request.entity.type = Entity.MODEL
+        request.pose.position.x = self.current_start_x_
+        request.pose.position.y = self.current_start_y_
+        request.pose.position.z = 0.1
+        request.pose.orientation.x = 0.0
+        request.pose.orientation.y = 0.0
+        request.pose.orientation.z = 1.0
+        request.pose.orientation.w = 0.0
+
+        self.respawn_future_ = self.respawn_client_.call_async(request)
+        self.respawn_request_time_ = current_time
+        self.get_logger().info(
+            "Requested respawn for "
+            f"{self.robot_} at "
+            f"({self.current_start_x_:.2f}, {self.current_start_y_:.2f}) "
+            f"through {self.respawn_service_name_}."
+        )
+        return True
+
+    def _handle_respawn_response(self, current_time):
+        """Process the pending respawn service response when it arrives."""
+        if not self.respawn_future_.done():
+            if (
+                current_time - self.respawn_request_time_
+                >= self.respawn_request_timeout_
+            ):
+                self.get_logger().warning(
+                    "Timed out waiting for respawn service "
+                    f"{self.respawn_service_name_}."
+                )
+                self.respawn_future_ = None
+                self.next_reset_attempt_time_ = (
+                    current_time + self.reset_retry_period_
+                )
+            return False
 
         try:
-            executed, response = self.gz_node_.request(
-                "/world/default/set_pose",
-                request,
-                self._pose_pb2.Pose,
-                self._boolean_pb2.Boolean,
-                1000,
-            )
+            response = self.respawn_future_.result()
         except Exception as exc:  # pragma: no cover
             self.get_logger().warning(
-                f"Failed to request Gazebo pose reset for {self.robot_}: {exc}"
+                f"Respawn service request for {self.robot_} failed: {exc}"
+            )
+            self.respawn_future_ = None
+            self.next_reset_attempt_time_ = (
+                current_time + self.reset_retry_period_
             )
             return False
-        else:
-            if not executed or not response.data:
-                return False
 
-            self.get_logger().info(
-                f"Successfully moved {self.robot_} in Gazebo Sim"
+        self.respawn_future_ = None
+        if not response.success:
+            self.get_logger().warning(
+                f"Respawn service {self.respawn_service_name_} rejected "
+                f"the request for {self.robot_}."
             )
+            self.next_reset_attempt_time_ = (
+                current_time + self.reset_retry_period_
+            )
+            return False
 
+        self._finish_successful_reset(current_time)
+        return True
+
+    def _finish_successful_reset(self, current_time):
+        """Reset benchmark state after the respawn server accepts the pose."""
         self.cmd_vel_pub_.publish(Twist())
         self.goal_has_reached_ = False
         self.goal_sent_ = False
         self.timer_count_ = 0.0
         self.next_reset_attempt_time_ = 0.0
-        self.goal_publish_time_ = (
-            self.get_clock().now().nanoseconds / 1e9
-        ) + self.goal_publish_delay_
+        self.goal_publish_time_ = current_time + self.goal_publish_delay_
         self.publish_goal_available(False)
         self.get_logger().info(
-            "Relocated robot to "
+            "Respawned robot at "
             f"({self.current_start_x_:.2f}, {self.current_start_y_:.2f}) "
             "and prepared next goal "
             f"({self.current_goal_x_:.2f}, {self.current_goal_y_:.2f})"
         )
-        return True
 
     def goal_reached_callback(self, msg):
-        """Mark the run as complete when the goal-reached topic reports success."""
+        """Mark a successful goal message as completing the run."""
         if not self.goal_sent_ or not msg.data:
             return
 
         self.goal_has_reached_ = True
 
-    def finish_run(self):
+    def finish_run(self, current_time):
         """Save metrics for the finished run and advance the benchmark."""
         self.publish_goal_available(False)
         self.get_logger().warning("Reseting the Navigation system")
@@ -237,6 +296,15 @@ class Benchmark(Node):
             return
 
         self.reset_pending_ = True
+        if self.goal_has_reached_:
+            self.next_reset_attempt_time_ = (
+                current_time + self.respawn_delay_after_goal_
+            )
+            self.get_logger().info(
+                "Waiting "
+                f"{self.respawn_delay_after_goal_:.1f} seconds before "
+                "respawning the robot."
+            )
 
     def _load_scenario_positions(self):
         """Load benchmark poses from the selected scenario YAML file."""
@@ -262,7 +330,8 @@ class Benchmark(Node):
             parsed_positions.append((float(position[0]), float(position[1])))
 
         self.get_logger().info(
-            f"Loaded {len(parsed_positions)} poses from {self.scenario_pose_file_}"
+            f"Loaded {len(parsed_positions)} poses from "
+            f"{self.scenario_pose_file_}"
         )
         return parsed_positions
 

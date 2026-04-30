@@ -51,9 +51,11 @@ def generate_launch_description():
         description="Configuration file for control.",
     )
 
+    nav_stack_delay_time = 20.0
+
     # ! NODES
     mapping_node = TimerAction(
-        period=30.0,
+        period=nav_stack_delay_time,
         actions=[
             Node(
                 package="smf_move_base_mapping",
@@ -67,7 +69,7 @@ def generate_launch_description():
     )
 
     planning_node = TimerAction(
-        period=30.0,
+        period=nav_stack_delay_time,
         actions=[
             Node(
                 package="smf_move_base_planning",
@@ -82,7 +84,7 @@ def generate_launch_description():
     )
 
     control_node = TimerAction(
-        period=30.0,
+        period=nav_stack_delay_time,
         actions=[
             Node(
                 package="smf_move_base_control",
@@ -96,7 +98,7 @@ def generate_launch_description():
     )
 
     grid_map_viz_node = TimerAction(
-        period=30.0,
+        period=nav_stack_delay_time,
         actions=[
             Node(
                 package="grid_map_visualization",

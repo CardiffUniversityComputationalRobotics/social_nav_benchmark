@@ -28,6 +28,8 @@ def generate_launch_description():
     max_run_time = LaunchConfiguration("max_run_time")
     scenario_pose_file = LaunchConfiguration("scenario_pose_file")
     metrics_config_file = LaunchConfiguration("metrics_config_file")
+    respawn_service_name = LaunchConfiguration("respawn_service_name")
+    respawn_delay_after_goal = LaunchConfiguration("respawn_delay_after_goal")
 
     scenario_param = DeclareLaunchArgument(
         "scenario",
@@ -94,7 +96,25 @@ def generate_launch_description():
             nav_stack,
             "_metrics.yaml",
         ],
-        description="Metrics recorder parameter file selected from the nav stack.",
+        description=(
+            "Metrics recorder parameter file selected from the nav stack."
+        ),
+    )
+
+    respawn_service_name_param = DeclareLaunchArgument(
+        "respawn_service_name",
+        default_value="/respawn_robot",
+        description=(
+            "ROS service used by the benchmark manager to respawn the robot."
+        ),
+    )
+
+    respawn_delay_after_goal_param = DeclareLaunchArgument(
+        "respawn_delay_after_goal",
+        default_value="5.0",
+        description=(
+            "Delay after reaching a goal before respawning the robot."
+        ),
     )
 
     benchmark_config_file_param = DeclareLaunchArgument(
@@ -149,6 +169,8 @@ def generate_launch_description():
                 "max_n_runs": max_n_runs,
                 "max_run_time": max_run_time,
                 "scenario_pose_file": scenario_pose_file,
+                "respawn_service_name": respawn_service_name,
+                "respawn_delay_after_goal": respawn_delay_after_goal,
             },
         ],
     )
@@ -164,6 +186,8 @@ def generate_launch_description():
     ld.add_action(max_run_time_param)
     ld.add_action(scenario_pose_file_param)
     ld.add_action(metrics_config_file_param)
+    ld.add_action(respawn_service_name_param)
+    ld.add_action(respawn_delay_after_goal_param)
     ld.add_action(benchmark_config_file_param)
 
     # ! LAUNCH FILES
