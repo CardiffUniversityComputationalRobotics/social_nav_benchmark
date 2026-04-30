@@ -283,7 +283,7 @@ class Benchmark(Node):
     def finish_run(self, current_time):
         """Save metrics for the finished run and advance the benchmark."""
         self.publish_goal_available(False)
-        self.get_logger().warning("Reseting the Navigation system")
+        self.get_logger().warning("Resetting the navigation system")
 
         save_metrics_msg = Bool()
         save_metrics_msg.data = True
