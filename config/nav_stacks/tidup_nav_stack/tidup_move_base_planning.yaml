@@ -42,16 +42,16 @@ tidup_move_base_planner:
 
     # Collision checking
     octomap_service: /octomap_binary
-    robot_base_radius: 0.1
+    robot_base_radius: 0.3
 
-    odometry_topic: /odom
+    odometry_topic: /odom_groundtruth
     # odometry_topic: /pepper/odom_groundtruth
     query_goal_topic: /goal_pose
     solution_path_topic: /tidup_move_base_planner/solution_path
 
     goto_action: /tidup_goto_action
 
-    local_path_range: 3.0
+    local_path_range: 4.0
     local_reuse_last_best_solution: True
     local_use_social_heatmap: False
     use_risk_zones: False

@@ -8,11 +8,11 @@ tidup_move_base_mapper:
     map_frame: "map"
     fixed_frame: "odom"
     robot_frame: "base_footprint"
-    # offline_octomap_path: ""
+    offline_octomap_path: ""
     # offline_octomap_path: "/home/sasm/ros/humble/system/src/social_nav_sims/maps/bookstore_0.1.bt"
     visualize_free_space: True
     mapping_max_range: 8.0
-    odometry_topic: "/odom"
+    odometry_topic: "/odom_groundtruth"
     # odometry_topic: "/pepper/odom_groundtruth"
 
     min_z_pc: 0.3
@@ -22,7 +22,7 @@ tidup_move_base_mapper:
 
     minimum_range: 0.5 # -1 if no filtering is required
     laser_scan_topic: "/scan"
-    laser_scan_frame: "laser"
+    laser_scan_frame: "stretch/link_laser/lidar"
 
     point_cloud_topic: "/camera/points"
     point_cloud_frame: "camera_link_optical"

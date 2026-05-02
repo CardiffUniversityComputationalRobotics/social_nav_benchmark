@@ -79,7 +79,7 @@ def generate_launch_description():
 
     control_node = Node(
         package="tidup_move_base_control",
-        executable="base_controller",
+        executable="timed_base_controller",
         name="tidup_move_base_controller",
         output="screen",
         parameters=[LaunchConfiguration("control_config_file")],

@@ -3,7 +3,16 @@ tidup_move_base_controller:
     # Control parameters
     # SST vel params
     max_trans_vel: 0.5
-    max_rot_vel: 2.0
+    max_rot_vel: 1.0
+
+    control_rate: 20.0
+    tracking_lookahead_time: 0.0
+    trajectory_kx: 1.4
+    trajectory_ky: 3.0
+    trajectory_ktheta: 2.0
+    trajectory_position_tolerance: 0.08
+    trajectory_yaw_tolerance: 0.25
+    allow_reverse_motion: true
 
     query_goal_topic: /tidup_move_base_planner/query_goal
     control_path_topic: /tidup_move_base_planner/solution_path
