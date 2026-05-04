@@ -1,82 +1,64 @@
-tidup_move_base_planner:
+global_planner:
   ros__parameters:
-    # Path planning parameters
+    use_sim_time: true
     world_frame: map
-    planner_name: RRTstarMod # RRT, RRTstar
-    # local_planner_name: SST
-    local_planner_name: BatchSST
-    # local_planner_name: RRTstarMod
-    planning_bounds_x: [-50.0, 50.0] # [x_min, x_max]
-    planning_bounds_y: [-50.0, 50.0] # [y_min, y_max]
-    dynamic_bounds: True # the bounds of the planner will change according to the start and goal configurations
-    start_state: [0.0, 0.0, 0.0] # [X, Y, Yaw]
-    goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
-    timer_period: 0.21
-    solving_time: 0.2
-    # timer_period: 1000.51
-    # solving_time: 1000.5
-    # timer_period: 0.41
-    # solving_time: 0.4
+    planner_name: RRTstarMod
+    planning_bounds_x: [-50.0, 50.0]
+    planning_bounds_y: [-50.0, 50.0]
+    timer_period: 0.35
+    solving_time: 0.36
     opport_collision_check: True
     reuse_last_best_solution: True
-    optimization_objective: SocialHeatmap #PathLength, SocialHeatmap
-    local_optimization_objective: SocialComfort
+    optimization_objective: SocialHeatmap
     motion_cost_interpolation: True
+    odometry_topic: /odom_groundtruth
+    query_goal_topic: /goal_pose
+    dynamic_bounds: True
     xy_goal_tolerance: 0.1
-    local_xy_goal_tolerance: 0.3
-    yaw_goal_tolerance: 0.8
+    yaw_goal_tolerance: 0.75
     visualize_tree: False
-    global_time_percent: 5.0
+    robot_base_radius: 0.35
+    global_time_percent: 10.0
+    grid_map_service: "/get_grid_map"
+    generate_dataset: False
+    global_solution_path_topic: /tidup_move_base_planner/global_solution_path
 
-    # SST vel params
-    # dont touch velocities from now on
+local_planner:
+  ros__parameters:
+    use_sim_time: true
+    world_frame: map
+    local_frame: odom
+    local_planner_name: BatchSST
+    planning_bounds_x: [-50.0, 50.0]
+    planning_bounds_y: [-50.0, 50.0]
+    timer_period: 0.36
+    solving_time: 0.35
+    opport_collision_check: True
+    local_reuse_last_best_solution: True
+    motion_cost_interpolation: True
+    odometry_topic: /odom_groundtruth
+    query_goal_topic: /goal_pose
+    solution_path_topic: /tidup_move_base_planner/solution_path
+    dynamic_bounds: True
+    xy_goal_tolerance: 0.1
+    local_xy_goal_tolerance: 1.0
+    yaw_goal_tolerance: 0.75
+    visualize_tree: False
+    robot_base_radius: 0.35
+    local_optimization_objective: SocialComfort
+    local_path_range: 3.0
+    global_time_percent: 10.0
+
     max_trans_vel: 0.5
     max_rot_vel: 1.0
-
     max_trans_acc: 0.5
     max_rot_acc: 1.0
 
-    # control_sampler: TPBVPDirectedControlSampler
-    control_sampler: NNTPBVPSolver
-    # control_sampler: DirectedControlSampler
-
-    # Collision checking
-    octomap_service: /octomap_binary
-    robot_base_radius: 0.3
-
-    odometry_topic: /odom_groundtruth
-    # odometry_topic: /pepper/odom_groundtruth
-    query_goal_topic: /goal_pose
-    solution_path_topic: /tidup_move_base_planner/solution_path
-
-    goto_action: /tidup_goto_action
-
-    local_path_range: 4.0
-    local_reuse_last_best_solution: True
-    local_use_social_heatmap: False
-    use_risk_zones: False
-
     grid_map_service: "/get_grid_map"
-
-    # cnn usage
+    local_use_social_heatmap: False
     position_model_path: "/home/sasm/trained_model/model_xy_0.0001_final.pth"
     orientation_model_path: "/home/sasm/trained_model/model_yaw_0.1_final_artifact_mse.pth"
 
-    # use_position_cnn: False
-    # use_orientation_cnn: False
-    use_position_cnn: True
-    use_orientation_cnn: True
-    rejection_chance: 0.5
-    orientation_chance: 1.0
-
-    # dataset generation flags
-    generate_dataset: False
-    # dataset_path: "/home/sasm/Documents/expansion_dataset/"
-    # dataset_path: "/home/sasm/Documents/tidup_model_training/expansion_datasets/expansion_dataset_no_collision/"
-    dataset_path: "/home/sasm/Documents/tidup_model_training/expansion_datasets/expansion_dataset_full_10_05s/"
-    # dataset_path: "/home/sasm/Documents/tidup_model_training/expansion_datasets/expansion_dataset_obstacles/"
-    # dataset_path: "/home/sasm/Documents/tidup_model_training/expansion_datasets/expansion_dataset_social_agents/"
-    
     # nn_tpbvp_model_path: "/home/sasm/Documents/expansion_models/expansion_lite_gru_sgd_jit_cpu_40.pth"
     # nn_tpbvp_model_path: "/home/sasm/Documents/tidup_model_training/expansion_trained_models/full/expansion_full_20.ts"
     nn_tpbvp_model_path: "/home/sasm/Documents/tidup_model_training/expansion_trained_models/no_collision/models/expansion_no_collision_50.ts"
@@ -88,3 +70,19 @@ tidup_move_base_planner:
     # nn_tpbvp_model_path: "/home/sasm/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_candidates_50.ts"
     # nn_tpbvp_model_path: "/home/sasm/Documents/tidup_model_training/expansion_trained_models/full/models/new_dataset/expansion_full_1.ts"
     # nn_tpbvp_model_path: "/home/sasm/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
+
+
+    use_position_cnn: True
+    use_orientation_cnn: True
+    rejection_chance: 0.5
+    orientation_chance: 1.0
+    generate_dataset: False
+    dataset_path: "/home/sasm/dataset/"
+
+    # control_sampler: TPBVPDirectedControlSampler
+    control_sampler: NNTPBVPSolver
+    # control_sampler: DirectedControlSampler
+
+    batch_sst_testing: False
+    global_solution_path_topic: /tidup_move_base_planner/global_solution_path
+

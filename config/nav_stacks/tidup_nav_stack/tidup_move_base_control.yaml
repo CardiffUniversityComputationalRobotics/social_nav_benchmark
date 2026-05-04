@@ -1,9 +1,12 @@
 tidup_move_base_controller:
   ros__parameters:
+    use_sim_time: true
     # Control parameters
     # SST vel params
     max_trans_vel: 0.5
     max_rot_vel: 1.0
+    max_trans_acc: 0.5
+    max_rot_acc: 1.0
 
     control_rate: 20.0
     tracking_lookahead_time: 0.0
@@ -12,9 +15,11 @@ tidup_move_base_controller:
     trajectory_ktheta: 2.0
     trajectory_position_tolerance: 0.08
     trajectory_yaw_tolerance: 0.25
-    allow_reverse_motion: true
+    allow_reverse_motion: false
+    stop_on_reverse_command: true
 
     query_goal_topic: /tidup_move_base_planner/query_goal
+    odometry_topic: /odom_groundtruth
     control_path_topic: /tidup_move_base_planner/solution_path
     control_output_topic: /cmd_vel
     # control_output_topic: /pepper/cmd_vel
