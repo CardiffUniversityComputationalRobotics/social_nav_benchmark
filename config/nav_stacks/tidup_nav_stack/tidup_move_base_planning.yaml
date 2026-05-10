@@ -17,11 +17,12 @@ global_planner:
     xy_goal_tolerance: 0.1
     yaw_goal_tolerance: 0.75
     visualize_tree: False
-    robot_base_radius: 0.35
+    robot_base_radius: 0.25
     global_time_percent: 10.0
     grid_map_service: "/get_grid_map"
     generate_dataset: False
     global_solution_path_topic: /tidup_move_base_planner/global_solution_path
+    erase_map_topic: /tidup_move_base_mapper/erase_map
 
 local_planner:
   ros__parameters:
@@ -44,7 +45,7 @@ local_planner:
     local_xy_goal_tolerance: 1.0
     yaw_goal_tolerance: 0.75
     visualize_tree: False
-    robot_base_radius: 0.35
+    robot_base_radius: 0.25
     local_optimization_objective: SocialComfort
     local_path_range: 3.0
     global_time_percent: 10.0

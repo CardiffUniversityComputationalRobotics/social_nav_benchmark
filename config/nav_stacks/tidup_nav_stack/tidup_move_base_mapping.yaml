@@ -15,6 +15,7 @@ tidup_move_base_mapper:
     mapping_max_range: 8.0
     odometry_topic: "/odom_groundtruth"
     # odometry_topic: "/pepper/odom_groundtruth"
+    erase_map_topic: "/tidup_move_base_mapper/erase_map"
 
     min_z_pc: 0.15
     max_z_pc: 1.5

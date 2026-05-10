@@ -66,15 +66,35 @@ def generate_launch_description():
         output="screen",
     )
 
-    planning_node = Node(
+    # planning_node = Node(
+    #     package="tidup_move_base_planning",
+    #     executable="tidup_move_base_planner",
+    #     name="tidup_move_base_planner",
+    #     output="screen",
+    #     parameters=[LaunchConfiguration("planning_config_file")],
+    #     on_exit=Shutdown(),
+    #     emulate_tty=True,
+    #     # prefix=["valgrind --tool=callgrind --dump-instr=yes -v --instr-atstart=no"],
+    # )
+
+    global_planner_node = Node(
         package="tidup_move_base_planning",
-        executable="tidup_move_base_planner",
-        name="tidup_move_base_planner",
+        executable="global_planner",
+        name="global_planner",
         output="screen",
         parameters=[LaunchConfiguration("planning_config_file")],
-        on_exit=Shutdown(),
         emulate_tty=True,
-        # prefix=["valgrind --tool=callgrind --dump-instr=yes -v --instr-atstart=no"],
+        on_exit=Shutdown(),
+    )
+
+    local_planner_node = Node(
+        package="tidup_move_base_planning",
+        executable="local_planner",
+        name="local_planner",
+        output="screen",
+        parameters=[LaunchConfiguration("planning_config_file")],
+        emulate_tty=True,
+        on_exit=Shutdown(),
     )
 
     control_node = Node(
@@ -107,7 +127,8 @@ def generate_launch_description():
     # ! NODES
     ld.add_action(human_traj_predict_node)
     ld.add_action(mapping_node)
-    ld.add_action(planning_node)
+    ld.add_action(global_planner_node)
+    ld.add_action(local_planner_node)
     ld.add_action(control_node)
     ld.add_action(grid_map_viz_node)
 
