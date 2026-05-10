@@ -39,4 +39,4 @@ kino_smf_move_base_mapper:
 
     social_heatmap_decay_factor: 0.1
 
-    social_comfort_amplitude: 50.0
+    social_comfort_amplitude: 30.0
