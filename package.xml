@@ -33,7 +33,7 @@
 
   <depend>pedsim_msgs</depend>
   <depend>pedsim_simulator</depend>
-  <depend>pedsim_gazebo_plugin</depend>
+  <depend>pedsim_gz_plugin</depend>
 
   <!-- SOCIAL NAV PACKAGES FOR BENCHMARKING -->
   <depend>social_nav_sims</depend>
