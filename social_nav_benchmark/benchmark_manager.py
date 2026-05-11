@@ -336,7 +336,7 @@ class Benchmark(Node):
         return parsed_positions
 
     def _log_benchmark_finished(self):
-        """Print the same completion banner as the C++ implementation."""
+        """Print benchmark completion banner."""
         self.get_logger().warning("------------------------------------------")
         self.get_logger().warning("--------Benchmark has finished------------")
         self.get_logger().warning("------------------------------------------")
