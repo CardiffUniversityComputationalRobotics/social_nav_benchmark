@@ -31,6 +31,9 @@ class Benchmark(Node):
         self.goal_reached_topic_ = str(
             self.declare_parameter("goal_reached_topic", "/goal_reached").value
         )
+        self.stop_motion_topic_ = str(
+            self.declare_parameter("stop_motion_topic", "/stop_motion").value
+        )
         self.goal_publish_delay_ = float(
             self.declare_parameter("goal_publish_delay", 20.0).value
         )
@@ -81,6 +84,11 @@ class Benchmark(Node):
         self.save_metrics_pub_ = self.create_publisher(
             Bool,
             "/save_metrics",
+            10,
+        )
+        self.stop_motion_pub_ = self.create_publisher(
+            Bool,
+            self.stop_motion_topic_,
             10,
         )
         self.pose_goal_msg_ = PoseStamped()
@@ -144,14 +152,20 @@ class Benchmark(Node):
 
         if self.timer_count_ >= self.seconds_to_run_ or self.goal_has_reached_:
             self.finish_run(current_time)
-        else:
-            self.publish_goal_available(True)
+        # else:
+        #     self.publish_goal_available(True)
 
     def publish_goal_available(self, send_data):
         """Publish the goal-availability flag for the current run."""
         answer = Bool()
         answer.data = send_data
         self.goal_available_pub_.publish(answer)
+
+    def publish_stop_motion(self, stop_motion):
+        """Publish whether the navigation system should stop moving."""
+        stop_motion_msg = Bool()
+        stop_motion_msg.data = stop_motion
+        self.stop_motion_pub_.publish(stop_motion_msg)
 
     def publish_goal(self):
         """Publish the prepared goal pose after the reset delay."""
@@ -266,6 +280,7 @@ class Benchmark(Node):
         self.next_reset_attempt_time_ = 0.0
         self.goal_publish_time_ = current_time + self.goal_publish_delay_
         self.publish_goal_available(False)
+        self.publish_stop_motion(False)
         self.get_logger().info(
             "Respawned robot at "
             f"({self.current_start_x_:.2f}, {self.current_start_y_:.2f}) "
@@ -283,6 +298,7 @@ class Benchmark(Node):
     def finish_run(self, current_time):
         """Save metrics for the finished run and advance the benchmark."""
         self.publish_goal_available(False)
+        self.publish_stop_motion(True)
         self.get_logger().warning("Resetting the navigation system")
 
         save_metrics_msg = Bool()
