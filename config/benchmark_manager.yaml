@@ -5,7 +5,7 @@ benchmark_manager_node:
     robot: stretch
     scenario_pose_file: ""
     goal_reached_topic: "/goal_reached"
-    goal_publish_delay: 20.0
+    goal_publish_delay: 30.0
     reset_retry_period: 20.0
     respawn_delay_after_goal: 5.0
     respawn_service_name: "/respawn_robot"

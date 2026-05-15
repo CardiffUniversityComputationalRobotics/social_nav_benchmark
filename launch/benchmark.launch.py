@@ -1,10 +1,9 @@
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
-
 
 def generate_launch_description():
 
@@ -157,21 +156,26 @@ def generate_launch_description():
         )
     )
 
-    benchmark_manager_node = Node(
-        package="social_nav_benchmark",
-        executable="benchmark_manager",
-        name="benchmark_manager_node",
-        output="screen",
-        parameters=[
-            LaunchConfiguration("benchmark_config_file"),
-            {
-                "robot": robot,
-                "max_n_runs": max_n_runs,
-                "max_run_time": max_run_time,
-                "scenario_pose_file": scenario_pose_file,
-                "respawn_service_name": respawn_service_name,
-                "respawn_delay_after_goal": respawn_delay_after_goal,
-            },
+    benchmark_manager_node = TimerAction(
+        period=20.0,
+        actions=[
+            Node(
+                package="social_nav_benchmark",
+                executable="benchmark_manager",
+                name="benchmark_manager_node",
+                output="screen",
+                parameters=[
+                    LaunchConfiguration("benchmark_config_file"),
+                    {
+                        "robot": robot,
+                        "max_n_runs": max_n_runs,
+                        "max_run_time": max_run_time,
+                        "scenario_pose_file": scenario_pose_file,
+                        "respawn_service_name": respawn_service_name,
+                        "respawn_delay_after_goal": respawn_delay_after_goal,
+                    },
+                ],
+            )
         ],
     )
 

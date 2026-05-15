@@ -1,5 +1,5 @@
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, Shutdown
+from launch.actions import DeclareLaunchArgument, Shutdown, TimerAction
 from launch_ros.actions import Node
 from launch.substitutions import LaunchConfiguration
 from launch_ros.substitutions import FindPackageShare
@@ -49,70 +49,91 @@ def generate_launch_description():
         description="Configuration file for control.",
     )
 
+    nav_stack_delay_time = 30.0
+
     # ! NODES
-    mapping_node = Node(
-        package="tidup_move_base_mapping",
-        executable="tidup_move_base_mapper",
-        name="tidup_move_base_mapper",
-        output="screen",
-        parameters=[LaunchConfiguration("mapping_config_file")],
-        on_exit=Shutdown(),
+    mapping_node = TimerAction(
+        period=nav_stack_delay_time,
+        actions=[
+            Node(
+                package="tidup_move_base_mapping",
+                executable="tidup_move_base_mapper",
+                name="tidup_move_base_mapper",
+                output="log",
+                parameters=[LaunchConfiguration("mapping_config_file")],
+                on_exit=Shutdown(),
+            )
+        ],
     )
 
-    human_traj_predict_node = Node(
-        package="human_traj_predictor",
-        executable="human_traj_predictor_node",
-        name="human_traj_predictor_node",
-        output="screen",
+    human_traj_predict_node = TimerAction(
+        period=nav_stack_delay_time - 20.0,
+        actions=[
+            Node(
+                package="human_traj_predictor",
+                executable="human_traj_predictor_node",
+                name="human_traj_predictor_node",
+                output="screen",
+            )
+        ],
     )
 
-    # planning_node = Node(
-    #     package="tidup_move_base_planning",
-    #     executable="tidup_move_base_planner",
-    #     name="tidup_move_base_planner",
-    #     output="screen",
-    #     parameters=[LaunchConfiguration("planning_config_file")],
-    #     on_exit=Shutdown(),
-    #     emulate_tty=True,
-    #     # prefix=["valgrind --tool=callgrind --dump-instr=yes -v --instr-atstart=no"],
-    # )
-
-    global_planner_node = Node(
-        package="tidup_move_base_planning",
-        executable="global_planner",
-        name="global_planner",
-        output="screen",
-        parameters=[LaunchConfiguration("planning_config_file")],
-        emulate_tty=True,
-        on_exit=Shutdown(),
+    global_planner_node = TimerAction(
+        period=nav_stack_delay_time + 15.0,
+        actions=[
+            Node(
+                package="tidup_move_base_planning",
+                executable="global_planner",
+                name="global_planner",
+                output="screen",
+                parameters=[LaunchConfiguration("planning_config_file")],
+                emulate_tty=True,
+                on_exit=Shutdown(),
+            )
+        ],
     )
 
-    local_planner_node = Node(
-        package="tidup_move_base_planning",
-        executable="local_planner",
-        name="local_planner",
-        output="screen",
-        parameters=[LaunchConfiguration("planning_config_file")],
-        emulate_tty=True,
-        on_exit=Shutdown(),
+    local_planner_node = TimerAction(
+        period=nav_stack_delay_time + 15.0,
+        actions=[
+            Node(
+                package="tidup_move_base_planning",
+                executable="local_planner",
+                name="local_planner",
+                output="screen",
+                parameters=[LaunchConfiguration("planning_config_file")],
+                emulate_tty=True,
+                on_exit=Shutdown(),
+            )
+        ],
     )
 
-    control_node = Node(
-        package="tidup_move_base_control",
-        executable="timed_base_controller",
-        name="tidup_move_base_controller",
-        output="screen",
-        parameters=[LaunchConfiguration("control_config_file")],
-        on_exit=Shutdown(),
-        emulate_tty=True,
+    control_node = TimerAction(
+        period=nav_stack_delay_time,
+        actions=[
+            Node(
+                package="tidup_move_base_control",
+                executable="timed_base_controller",
+                name="tidup_move_base_controller",
+                output="screen",
+                parameters=[LaunchConfiguration("control_config_file")],
+                on_exit=Shutdown(),
+                emulate_tty=True,
+            )
+        ],
     )
 
-    grid_map_viz_node = Node(
-        package="grid_map_visualization",
-        executable="grid_map_visualization",
-        name="grid_map_visualization",
-        output="screen",
-        parameters=[LaunchConfiguration("grid_map_viz_config_file")],
+    grid_map_viz_node = TimerAction(
+        period=nav_stack_delay_time,
+        actions=[
+            Node(
+                package="grid_map_visualization",
+                executable="grid_map_visualization",
+                name="grid_map_visualization",
+                output="screen",
+                parameters=[LaunchConfiguration("grid_map_viz_config_file")],
+            )
+        ],
     )
 
     # ! LAUNCH DESCRIPTION DECLARATION

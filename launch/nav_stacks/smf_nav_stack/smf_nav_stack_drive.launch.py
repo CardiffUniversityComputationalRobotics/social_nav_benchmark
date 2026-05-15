@@ -68,7 +68,7 @@ def generate_launch_description():
     )
 
     planning_node = TimerAction(
-        period=nav_stack_delay_time,
+        period=nav_stack_delay_time+10.0,
         actions=[
             Node(
                 package="smf_move_base_planning",
