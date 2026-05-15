@@ -45,13 +45,16 @@ local_planner:
     local_xy_goal_tolerance: 1.0
     yaw_goal_tolerance: 0.75
     visualize_tree: False
-    robot_base_radius: 0.25
+    robot_base_radius: 0.35
     local_optimization_objective: SocialComfort
     local_path_range: 3.0
     global_time_percent: 10.0
 
+    # velocities
     max_trans_vel: 0.5
-    max_rot_vel: 1.0
+    max_rot_vel: 2.5
+
+    # accelerations
     max_trans_acc: 0.5
     max_rot_acc: 1.0
 
