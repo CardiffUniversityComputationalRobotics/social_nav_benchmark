@@ -36,7 +36,7 @@ tidup_move_base_mapper:
 
     social_relevance_validity_checking: True
     robot_distance_view_max: 8.0
-    robot_distance_view_min: 4.0
+    robot_distance_view_min: 1.0
     robot_angle_view: 3.1
     robot_velocity_threshold: 0.3
 

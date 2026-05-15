@@ -25,15 +25,14 @@ kino_smf_move_base_planner:
 
     # SST vel params
     max_trans_vel: 0.5
-    max_rot_vel: 1.5
+    max_rot_vel: 1.8
 
     # Collision checking
     octomap_service: /octomap_binary
     robot_base_radius: 0.35
 
-    odometry_topic: /odom
-    # odometry_topic: /pepper/odom_groundtruth
-    query_goal_topic: /kino_smf_move_base_planner/query_goal
+    odometry_topic: /odom_groundtruth
+    query_goal_topic: /goal_pose
     solution_path_topic: /kino_smf_move_base_planner/solution_path
 
     goto_action: /kino_smf_goto_action
@@ -51,7 +50,7 @@ kino_smf_move_base_planner:
 
     # use_position_cnn: False
     # use_orientation_cnn: False
-    use_position_cnn: False
-    use_orientation_cnn: False
+    use_position_cnn: True
+    use_orientation_cnn: True
     rejection_chance: 0.5
     orientation_chance: 1.0

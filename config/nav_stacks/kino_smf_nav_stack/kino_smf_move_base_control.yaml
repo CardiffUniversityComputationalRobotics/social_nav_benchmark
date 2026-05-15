@@ -8,7 +8,7 @@ kino_smf_move_base_controller:
     query_goal_topic: /kino_smf_move_base_planner/query_goal
     control_path_topic: /kino_smf_move_base_planner/solution_path
     control_output_topic: /cmd_vel
-    # control_output_topic: /pepper/cmd_vel
+    odometry_topic: /odom_groundtruth
     robot_frame: "base_footprint"
     sweep_motion_topic: /sweep_motion
     goal_tolerance: 0.1
