@@ -1,7 +1,7 @@
 smf_move_base_mapper:
   ros__parameters:
     # Mapping
-    resolution: 0.05
+    resolution: 0.1
     apply_filter: False
     add_max_ranges: False
     add_rays: False
@@ -16,7 +16,7 @@ smf_move_base_mapper:
     # odometry_topic: "/pepper/odom_groundtruth"
 
     min_z_pc: 0.15
-    max_z_pc: 1.15
+    max_z_pc: 1.5
 
     rviz_timer: 2.0 # 0.0 if no visualization
 
@@ -33,7 +33,7 @@ smf_move_base_mapper:
 
     social_relevance_validity_checking: True
     robot_distance_view_max: 8.0
-    robot_distance_view_min: 1.0
+    robot_distance_view_min: 4.0
     robot_angle_view: 3.1
     robot_velocity_threshold: 0.3
 
@@ -41,4 +41,4 @@ smf_move_base_mapper:
 
     social_comfort_amplitude: 30.0
 
-    erase_map_topic: "/smf_move_base_mapper/erase_map"
+    erase_map_topic: "/erase_map"

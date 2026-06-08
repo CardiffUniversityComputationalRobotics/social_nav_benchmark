@@ -26,11 +26,13 @@ esc_move_base_planner:
 
     control_active_topic: "/control_active_topic"
 
-    odometry_topic: /odom
-    query_goal_topic: /esc_move_base_planner/query_goal
+    odometry_topic: /odom_groundtruth
+    query_goal_topic: /goal_pose
     solution_path_topic: /esc_move_base_planner/solution_path
 
     goto_action: /esc_goto_action
 
     # Social agents data topics
     social_agents_topic: /esc_move_base_mapping/relevant_agents
+
+    erase_map_topic: "/smf_move_base_mapper/erase_map"

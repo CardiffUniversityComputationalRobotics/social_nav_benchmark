@@ -9,15 +9,22 @@ metrics_recorder_node:
     num_nodes_topic: "/kino_smf_num_nodes" # only considered if the approach is sampling based
     agent_states_topic: "/pedsim_simulator/simulated_agents"
     odom_topic: "/odom_groundtruth"
+    people_collision_counter_topic: "/people_collision_counter"
+    object_collision_counter_topic: "/object_collision_counter"
 
     # ! measuring characteristics
     measure_rate: 10.0
-    sim: True # whether the test is being done in simulation or real experiment
+    sim: True # whether the test robot_base_radiusis being done in simulation or real experiment
+
+    robot_max_velocity: 0.5
+    agent_max_velocity: 1.34
+    robot_radius: 0.17
+    agent_radius: 0.25
 
     #! saving files config
     csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
     approach_name: "kino_smf_planner"
-    csv_name: "29_09_kino_smf_ral_no_cnn.csv"
+    csv_name: "05_06_2026_kino_smf_small_warehouse.csv"
 
 
 collision_counter_node:
@@ -27,11 +34,13 @@ collision_counter_node:
     agent_states_topic: "/pedsim_simulator/simulated_agents"
     collision_counter_topic: "/collision_counter"
     goal_available_topic: "/goal_available"
+    people_collision_counter_topic: "/people_collision_counter"
+    object_collision_counter_topic: "/object_collision_counter"
 
     # octomap service
     octomap_service: /octomap_full
 
     #! robot and agents params
-    robot_radius: 0.18
+    robot_radius: 0.17
     robot_height: 1.0
     agent_radius: 0.25

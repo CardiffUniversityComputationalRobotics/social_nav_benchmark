@@ -2,18 +2,12 @@ metrics_recorder_node:
   ros__parameters:
     # !TOPICS
     clock_topic: "/clock"
-    cpu_topic: "/cpu_monitor/esc_move_base_planner/cpu"
     goal_reached_topic: "/goal_reached"
     goal_topic: "/goal_available"
     collision_counter_topic: "/collision_counter"
     num_nodes_topic: "/esc_num_nodes" # only considered if the approach is sampling based
     agent_states_topic: "/pedsim_simulator/simulated_agents"
-    odom_topic: "/odom"
-
-    #! robot and agents params
-    robot_radius: 0.25
-    robot_height: 1.0
-    agent_radius: 0.25
+    odom_topic: "/odom_groundtruth"
 
     # ! measuring characteristics
     measure_rate: 10.0
@@ -22,21 +16,20 @@ metrics_recorder_node:
     #! saving files config
     csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
     approach_name: "esc_planner"
-    csv_name: "19_08_esc.csv"
-
-    max_test_time: 500
+    csv_name: "initial_test.csv"
 
 collision_counter_node:
   ros__parameters:
     # !TOPICS
-    odom_topic: "/odom"
+    odom_topic: "/odom_gr0undtruth"
     agent_states_topic: "/pedsim_simulator/simulated_agents"
     collision_counter_topic: "/collision_counter"
+    goal_available_topic: "/goal_available"
 
     # octomap service
     octomap_service: /octomap_full
 
     #! robot and agents params
-    robot_radius: 0.25
+    robot_radius: 0.18
     robot_height: 1.0
     agent_radius: 0.25

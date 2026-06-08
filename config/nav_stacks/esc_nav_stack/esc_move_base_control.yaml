@@ -1,13 +1,13 @@
 esc_move_base_controller:
   ros__parameters:
     # Control parameters
-    max_vel: 0.3
+    max_vel: 0.5
     min_vel: 0.05
-    max_turn_rate: 0.8
+    max_turn_rate: 2.5
     min_turn_rate: 0.05
     controller_hz: 100.0
     control_path_topic: /esc_move_base_planner/solution_path
     control_output_topic: /cmd_vel
-    odometry_topic: /odom
+    odometry_topic: /odom_groundtruth
     xy_goal_tolerance: 0.2
     yaw_goal_tolerance: 0.2

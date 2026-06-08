@@ -1,12 +1,15 @@
 benchmark_manager_node:
   ros__parameters:
+    use_sim_time: true
     max_run_time: 600.0
     max_n_runs: 150
     robot: stretch
     scenario_pose_file: ""
     goal_reached_topic: "/goal_reached"
-    goal_publish_delay: 30.0
+    erase_map_topic: "/erase_map"
+    goal_publish_delay: 10.0
     reset_retry_period: 20.0
-    respawn_delay_after_goal: 5.0
+    respawn_delay_after_goal: 0.5
+    erase_map_delay_after_respawn: 0.5
     respawn_service_name: "/respawn_robot"
     respawn_request_timeout: 10.0
