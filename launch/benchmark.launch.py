@@ -29,6 +29,9 @@ def generate_launch_description():
     metrics_config_file = LaunchConfiguration("metrics_config_file")
     respawn_service_name = LaunchConfiguration("respawn_service_name")
     respawn_delay_after_goal = LaunchConfiguration("respawn_delay_after_goal")
+    erase_map_delay_after_respawn = LaunchConfiguration(
+        "erase_map_delay_after_respawn"
+    )
 
     scenario_param = DeclareLaunchArgument(
         "scenario",
@@ -110,9 +113,17 @@ def generate_launch_description():
 
     respawn_delay_after_goal_param = DeclareLaunchArgument(
         "respawn_delay_after_goal",
-        default_value="5.0",
+        default_value="0.5",
         description=(
-            "Delay after reaching a goal before respawning the robot."
+            "Delay after the pre-respawn map erase before respawning."
+        ),
+    )
+
+    erase_map_delay_after_respawn_param = DeclareLaunchArgument(
+        "erase_map_delay_after_respawn",
+        default_value="0.5",
+        description=(
+            "Delay after respawning before requesting the map to be erased."
         ),
     )
 
@@ -173,6 +184,7 @@ def generate_launch_description():
                         "scenario_pose_file": scenario_pose_file,
                         "respawn_service_name": respawn_service_name,
                         "respawn_delay_after_goal": respawn_delay_after_goal,
+                        "erase_map_delay_after_respawn": erase_map_delay_after_respawn,
                     },
                 ],
             )
@@ -192,6 +204,7 @@ def generate_launch_description():
     ld.add_action(metrics_config_file_param)
     ld.add_action(respawn_service_name_param)
     ld.add_action(respawn_delay_after_goal_param)
+    ld.add_action(erase_map_delay_after_respawn_param)
     ld.add_action(benchmark_config_file_param)
 
     # ! LAUNCH FILES

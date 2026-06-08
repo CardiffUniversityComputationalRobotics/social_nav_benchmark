@@ -1,5 +1,5 @@
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, Shutdown
+from launch.actions import DeclareLaunchArgument, Shutdown, TimerAction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
@@ -49,41 +49,63 @@ def generate_launch_description():
         description="Configuration file for control.",
     )
 
+    nav_stack_delay_time = 20.0
+
     # ! NODES
-    mapping_node = Node(
-        package="esc_move_base_mapping",
-        executable="esc_move_base_mapper",
-        name="esc_move_base_mapper",
-        output="screen",
-        parameters=[LaunchConfiguration("mapping_config_file")],
-        on_exit=Shutdown(),
+    mapping_node = TimerAction(
+        period=nav_stack_delay_time,
+        actions=[
+            Node(
+                package="esc_move_base_mapping",
+                executable="esc_move_base_mapper",
+                name="esc_move_base_mapper",
+                output="screen",
+                parameters=[LaunchConfiguration("mapping_config_file")],
+                on_exit=Shutdown(),
+            )
+        ],
     )
 
-    planning_node = Node(
-        package="esc_move_base_planning",
-        executable="esc_move_base_planner",
-        name="esc_move_base_planner",
-        output="screen",
-        parameters=[LaunchConfiguration("planning_config_file")],
-        on_exit=Shutdown(),
-        emulate_tty=True,
+    planning_node = TimerAction(
+        period=nav_stack_delay_time + 10.0,
+        actions=[
+            Node(
+                package="esc_move_base_planning",
+                executable="esc_move_base_planner",
+                name="esc_move_base_planner",
+                output="screen",
+                parameters=[LaunchConfiguration("planning_config_file")],
+                on_exit=Shutdown(),
+                emulate_tty=True,
+            )
+        ],
     )
 
-    control_node = Node(
-        package="esc_move_base_control",
-        executable="base_controller",
-        name="esc_move_base_controller",
-        output="screen",
-        parameters=[LaunchConfiguration("control_config_file")],
-        on_exit=Shutdown(),
+    control_node = TimerAction(
+        period=nav_stack_delay_time,
+        actions=[
+            Node(
+                package="esc_move_base_control",
+                executable="base_controller",
+                name="esc_move_base_controller",
+                output="screen",
+                parameters=[LaunchConfiguration("control_config_file")],
+                on_exit=Shutdown(),
+            )
+        ],
     )
 
-    grid_map_viz_node = Node(
-        package="grid_map_visualization",
-        executable="grid_map_visualization",
-        name="grid_map_visualization",
-        output="screen",
-        parameters=[LaunchConfiguration("grid_map_viz_config_file")],
+    grid_map_viz_node = TimerAction(
+        period=nav_stack_delay_time,
+        actions=[
+            Node(
+                package="grid_map_visualization",
+                executable="grid_map_visualization",
+                name="grid_map_visualization",
+                output="screen",
+                parameters=[LaunchConfiguration("grid_map_viz_config_file")],
+            )
+        ],
     )
 
     # ! LAUNCH DESCRIPTION DECLARATION

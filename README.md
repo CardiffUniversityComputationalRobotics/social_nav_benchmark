@@ -79,7 +79,8 @@ navigation stack, and benchmark manager. The most useful arguments are:
 | `metrics_config_file` | `config/nav_stacks/<nav_stack>_nav_stack/<nav_stack>_metrics.yaml` | Metrics recorder parameter file. |
 | `benchmark_config_file` | `config/benchmark_manager.yaml` | Benchmark manager defaults. |
 | `respawn_service_name` | `/respawn_robot` | Service used to move the robot between runs. |
-| `respawn_delay_after_goal` | `5.0` | Delay before respawning after a successful goal. |
+| `respawn_delay_after_goal` | `0.5` | Delay after the pre-respawn map erase before respawning. |
+| `erase_map_delay_after_respawn` | `0.5` | Delay after respawning before erasing the map again. |
 
 Example with custom files:
 
@@ -95,9 +96,11 @@ ros2 launch social_nav_benchmark benchmark.launch.py \
 
 The main benchmark configuration is in `config/benchmark_manager.yaml`. The
 launch file overrides `robot`, `max_n_runs`, `max_run_time`,
-`scenario_pose_file`, `respawn_service_name`, and `respawn_delay_after_goal`
-from launch arguments, so the YAML can hold sensible defaults while each run
-can still be changed from the command line.
+`scenario_pose_file`, `respawn_service_name`, `respawn_delay_after_goal`, and
+`erase_map_delay_after_respawn` from launch arguments, so the YAML can hold
+sensible defaults while each run can still be changed from the command line.
+The YAML also controls the delay between the second map erase and the next goal
+with `goal_publish_delay`.
 
 Scenario pose files live in `config/scenarios_poses` and use this format:
 
@@ -132,6 +135,8 @@ The benchmark manager uses these interfaces:
 | `/goal_pose` (`geometry_msgs/PoseStamped`) | published | Goal sent to the navigation stack. |
 | `/goal_available` (`std_msgs/Bool`) | published | Indicates whether the current run has an active goal. |
 | `/save_metrics` (`std_msgs/Bool`) | published | Requests metrics to be saved at the end of a run. |
+| `/stop_motion` (`std_msgs/Bool`) | published | Holds navigation stopped during reset. |
+| `/erase_map` (`std_msgs/Bool`) | published | Requests the mapper to clear its map before and after respawn. |
 | `cmd_vel` (`geometry_msgs/Twist`) | published | Sends a zero velocity command during reset. |
 | `/goal_reached` (`std_msgs/Bool`) | subscribed | Marks the current run as successful. |
 | `/respawn_robot` (`ros_gz_interfaces/srv/SetEntityPose`) | client | Respawns the robot at the next start pose. |

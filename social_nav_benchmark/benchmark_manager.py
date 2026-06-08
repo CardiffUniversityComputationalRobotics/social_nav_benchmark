@@ -34,14 +34,26 @@ class Benchmark(Node):
         self.stop_motion_topic_ = str(
             self.declare_parameter("stop_motion_topic", "/stop_motion").value
         )
+        self.erase_map_topic_ = str(
+            self.declare_parameter(
+                "erase_map_topic",
+                "/smf_move_base_mapper/erase_map",
+            ).value
+        )
         self.goal_publish_delay_ = float(
-            self.declare_parameter("goal_publish_delay", 20.0).value
+            self.declare_parameter("goal_publish_delay", 10.0).value
         )
         self.reset_retry_period_ = float(
             self.declare_parameter("reset_retry_period", 5.0).value
         )
         self.respawn_delay_after_goal_ = float(
-            self.declare_parameter("respawn_delay_after_goal", 5.0).value
+            self.declare_parameter("respawn_delay_after_goal", 0.5).value
+        )
+        self.erase_map_delay_after_respawn_ = float(
+            self.declare_parameter(
+                "erase_map_delay_after_respawn",
+                0.5,
+            ).value
         )
         self.respawn_service_name_ = str(
             self.declare_parameter(
@@ -61,6 +73,8 @@ class Benchmark(Node):
         self.n_run_ = 0
         self.goal_publish_time_ = 0.0
         self.next_reset_attempt_time_ = 0.0
+        self.map_erase_pending_ = False
+        self.map_erase_time_ = 0.0
         self.waiting_for_respawn_service_ = False
         self.respawn_future_ = None
         self.respawn_request_time_ = 0.0
@@ -91,6 +105,11 @@ class Benchmark(Node):
             self.stop_motion_topic_,
             10,
         )
+        self.erase_map_pub_ = self.create_publisher(
+            Bool,
+            self.erase_map_topic_,
+            10,
+        )
         self.pose_goal_msg_ = PoseStamped()
         self.respawn_client_ = self.create_client(
             SetEntityPose,
@@ -112,13 +131,30 @@ class Benchmark(Node):
 
         if self.reset_pending_:
             self.publish_goal_available(False)
-            if self.respawn_future_ is not None:
-                if self._handle_respawn_response(current_time):
+            if self.map_erase_pending_:
+                if current_time >= self.map_erase_time_:
+                    self._finish_successful_reset(current_time)
                     self.reset_pending_ = False
+                    self.map_erase_pending_ = False
                     self.waiting_for_respawn_service_ = False
                     self.get_logger().info(
-                        "Respawn service completed. Benchmark manager is "
-                        "starting the run."
+                        "Map erase requested. Benchmark manager is "
+                        "waiting to publish the next goal."
+                    )
+                return
+
+            if self.respawn_future_ is not None:
+                if self._handle_respawn_response(current_time):
+                    self.map_erase_pending_ = True
+                    self.map_erase_time_ = (
+                        current_time + self.erase_map_delay_after_respawn_
+                    )
+                    self.next_reset_attempt_time_ = 0.0
+                    self.waiting_for_respawn_service_ = False
+                    self.get_logger().info(
+                        "Respawn service completed. Waiting "
+                        f"{self.erase_map_delay_after_respawn_:.1f} seconds "
+                        "before erasing the map."
                     )
                 return
 
@@ -167,8 +203,15 @@ class Benchmark(Node):
         stop_motion_msg.data = stop_motion
         self.stop_motion_pub_.publish(stop_motion_msg)
 
+    def publish_erase_map(self):
+        """Publish a request for the mapper to erase its current map."""
+        erase_map_msg = Bool()
+        erase_map_msg.data = True
+        self.erase_map_pub_.publish(erase_map_msg)
+
     def publish_goal(self):
         """Publish the prepared goal pose after the reset delay."""
+        self.publish_stop_motion(False)
         self.pose_goal_msg_.header.stamp = self.get_clock().now().to_msg()
         self.pose_goal_pub_.publish(self.pose_goal_msg_)
         self.publish_goal_available(True)
@@ -268,21 +311,20 @@ class Benchmark(Node):
             )
             return False
 
-        self._finish_successful_reset(current_time)
         return True
 
     def _finish_successful_reset(self, current_time):
-        """Reset benchmark state after the respawn server accepts the pose."""
+        """Erase the map and schedule the next goal after a respawn."""
         self.cmd_vel_pub_.publish(Twist())
+        self.publish_erase_map()
         self.goal_has_reached_ = False
         self.goal_sent_ = False
         self.timer_count_ = 0.0
         self.next_reset_attempt_time_ = 0.0
         self.goal_publish_time_ = current_time + self.goal_publish_delay_
         self.publish_goal_available(False)
-        self.publish_stop_motion(False)
         self.get_logger().info(
-            "Respawned robot at "
+            "Erase-map request sent after respawning robot at "
             f"({self.current_start_x_:.2f}, {self.current_start_y_:.2f}) "
             "and prepared next goal "
             f"({self.current_goal_x_:.2f}, {self.current_goal_y_:.2f})"
@@ -311,16 +353,17 @@ class Benchmark(Node):
             rclpy.shutdown()
             return
 
+        self.publish_erase_map()
         self.reset_pending_ = True
-        if self.goal_has_reached_:
-            self.next_reset_attempt_time_ = (
-                current_time + self.respawn_delay_after_goal_
-            )
-            self.get_logger().info(
-                "Waiting "
-                f"{self.respawn_delay_after_goal_:.1f} seconds before "
-                "respawning the robot."
-            )
+        self.map_erase_pending_ = False
+        self.next_reset_attempt_time_ = (
+            current_time + self.respawn_delay_after_goal_
+        )
+        self.get_logger().info(
+            "Erase-map request sent before relocation. Waiting "
+            f"{self.respawn_delay_after_goal_:.1f} seconds before "
+            "relocating the robot."
+        )
 
     def _load_scenario_positions(self):
         """Load benchmark poses from the selected scenario YAML file."""
