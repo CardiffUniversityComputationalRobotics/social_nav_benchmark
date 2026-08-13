@@ -2,41 +2,43 @@ metrics_recorder_node:
   ros__parameters:
     # !TOPICS
     clock_topic: "/clock"
-    cpu_topic: "/cpu_monitor/esc_move_base_planner/cpu"
     goal_reached_topic: "/goal_reached"
-    goal_topic: "/goal_available"
+    goal_available_topic: "/goal_available"
     collision_counter_topic: "/collision_counter"
     num_nodes_topic: "/esc_num_nodes" # only considered if the approach is sampling based
     agent_states_topic: "/pedsim_simulator/simulated_agents"
-    odom_topic: "/odom"
-
-    #! robot and agents params
-    robot_radius: 0.25
-    robot_height: 1.0
-    agent_radius: 0.25
+    odom_topic: "/odom_groundtruth"
+    people_collision_counter_topic: "/people_collision_counter"
+    object_collision_counter_topic: "/object_collision_counter"
 
     # ! measuring characteristics
     measure_rate: 10.0
     sim: True # whether the test is being done in simulation or real experiment
 
+    robot_max_velocity: 0.5
+    agent_max_velocity: 1.34
+    robot_radius: 0.17
+    agent_radius: 0.25
+
     #! saving files config
     csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
     approach_name: "hateb_planner"
-    csv_name: "30_08_hateb_ral.csv"
-
-    max_test_time: 500
+    csv_name: "12_06_2026_hateb_bookstore.csv"
 
 collision_counter_node:
   ros__parameters:
     # !TOPICS
-    odom_topic: "/odom"
+    odom_topic: "/odom_groundtruth"
     agent_states_topic: "/pedsim_simulator/simulated_agents"
     collision_counter_topic: "/collision_counter"
+    goal_available_topic: "/goal_available"
+    people_collision_counter_topic: "/people_collision_counter"
+    object_collision_counter_topic: "/object_collision_counter"
 
     # octomap service
     octomap_service: /octomap_full
 
     #! robot and agents params
-    robot_radius: 0.25
+    robot_radius: 0.17
     robot_height: 1.0
     agent_radius: 0.25

@@ -8,14 +8,14 @@ hateb_local_planner_node:
     yaw_goal_tolerance: 0.8
 
     max_trans_vel: 0.5
-    max_rot_vel: 2.0
+    max_rot_vel: 1.5
 
     # Collision checking
-    robot_base_radius: 0.45
+    robot_base_radius: 0.3
 
     agent_radius: 0.3
 
-    odometry_topic: /odom
+    odometry_topic: /odom_groundtruth
     query_goal_topic: /goal_pose
 
 local_costmap:
