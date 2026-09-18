@@ -39,13 +39,6 @@
   <depend>social_nav_sims</depend>
   <depend>social_nav_metrics</depend>
 
-
-  <!-- ! support social nav systems -->
-  <!-- <depend>esc_move_base_planning</depend>
-  <depend>smf_move_base_planning</depend>
-  <depend>cadrl_ros</depend>
-  <depend>sfm_diff_drive</depend>
-  <depend>psmm_drive</depend> -->
   <export>
     <build_type>ament_python</build_type>
   </export>
