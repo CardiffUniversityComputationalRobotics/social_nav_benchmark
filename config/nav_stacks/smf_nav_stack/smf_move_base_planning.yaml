@@ -1,5 +1,6 @@
 smf_move_base_planner:
   ros__parameters:
+    use_sim_time: true
     world_frame: map
     planner_name: RRTstarMod # RRT, RRTstar
     local_planner_name: InformedRRTstarMod

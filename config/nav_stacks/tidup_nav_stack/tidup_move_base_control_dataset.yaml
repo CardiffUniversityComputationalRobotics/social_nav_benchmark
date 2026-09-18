@@ -1,0 +1,46 @@
+tidup_move_base_controller:
+  ros__parameters:
+    use_sim_time: true
+    # Control parameters
+    # SST vel params
+
+    # max_trans_vel: 0.40
+    # trajectory_time_gain: 0.06
+    # max_time_velocity_adjustment: 0.06
+
+    max_trans_vel: 0.5
+    max_rot_vel: 1.5
+
+    max_trans_acc: 0.5
+    max_rot_acc: 1.5
+
+    tracking_lookahead_time: 0.22
+    trajectory_kx: 0.6
+    trajectory_ky: 1.2
+    trajectory_ktheta: 0.7
+
+    trajectory_controller_mode: regulated_pure_pursuit
+    lookahead_distance: 0.25
+    min_tracking_trans_vel: 0.05
+    heading_slowdown_angle: 0.35
+    heading_stop_angle: 1.7
+    min_heading_speed_scale: 0.15
+    cross_track_slowdown_distance: 0.20
+    min_cross_track_speed_scale: 0.20
+    trajectory_time_gain: 0.02
+    max_time_velocity_adjustment: 0.02
+    trajectory_angular_feedforward_scale: 0.1
+
+    trajectory_position_tolerance: 0.08
+    trajectory_yaw_tolerance: 0.25
+    allow_reverse_motion: false
+    stop_on_reverse_command: true
+
+    query_goal_topic: /goal_pose
+    odometry_topic: /odom_groundtruth
+    control_path_topic: /tidup_move_base_planner/solution_path
+    control_output_topic: /cmd_vell
+    # control_output_topic: /pepper/cmd_vel
+    robot_frame: "base_footprint"
+    sweep_motion_topic: /sweep_motion
+    goal_tolerance: 0.05

@@ -8,8 +8,8 @@ esc_move_base_planner:
     dynamic_bounds: True # the bounds of the planner will change according to the start and goal configurations
     start_state: [0.0, 0.0, 0.0] # [X, Y, Yaw]
     goal_state: [5.0, -1.0, 0.0] # [X, Y, Yaw]
-    timer_period: 0.31
-    solving_time: 0.30
+    timer_period: 0.36
+    solving_time: 0.35
     opport_collision_check: True
     reuse_last_best_solution: True
     optimization_objective: PathLength #PathLength, ExtendedSocialComfort
@@ -22,11 +22,11 @@ esc_move_base_planner:
 
     # Collision checking
     grid_map_service: "/get_grid_map"
-    robot_base_radius: 0.35
+    robot_base_radius: 0.3
 
     control_active_topic: "/control_active_topic"
 
-    odometry_topic: /odom
+    odometry_topic: /odom_groundtruth
     query_goal_topic: /goal_pose
     solution_path_topic: /esc_move_base_planner/solution_path
 
@@ -34,3 +34,5 @@ esc_move_base_planner:
 
     # Social agents data topics
     social_agents_topic: /esc_move_base_mapping/relevant_agentss
+
+    erase_map_topic: "/smf_move_base_mapper/erase_map"

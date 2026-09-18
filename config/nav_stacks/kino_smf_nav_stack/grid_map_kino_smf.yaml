@@ -1,5 +1,6 @@
 grid_map_visualization:
   ros__parameters:
+    use_sim_time: true
     grid_map_topic: /social_grid_map
     grid_map_visualizations: [comfort, full, obstacles, social_heatmap]
 

@@ -24,7 +24,7 @@ metrics_recorder_node:
     #! saving files config
     csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
     approach_name: "smf_planner"
-    csv_name: "07_06_smf_small_warehouse.csv"
+    csv_name: "16_09_smf_office.csv"
 
 collision_counter_node:
   ros__parameters:

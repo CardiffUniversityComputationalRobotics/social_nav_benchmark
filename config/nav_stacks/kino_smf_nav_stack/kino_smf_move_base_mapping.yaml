@@ -1,5 +1,6 @@
 kino_smf_move_base_mapper:
   ros__parameters:
+    use_sim_time: true
     # Mapping
     resolution: 0.1
     apply_filter: False

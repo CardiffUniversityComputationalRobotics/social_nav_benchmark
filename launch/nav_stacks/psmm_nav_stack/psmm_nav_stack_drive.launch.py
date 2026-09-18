@@ -90,14 +90,19 @@ def generate_launch_description():
         parameters=[LaunchConfiguration("psmm_config_file")],
     )
 
-    planning_node = Node(
-        package="esc_move_base_planning",
-        executable="esc_move_base_planner",
-        name="esc_move_base_planner",
-        output="screen",
-        parameters=[LaunchConfiguration("planning_config_file")],
-        on_exit=Shutdown(),
-        emulate_tty=True,
+    planning_node = TimerAction(
+        period=15.0,
+        actions=[
+            Node(
+                package="esc_move_base_planning",
+                executable="esc_move_base_planner",
+                name="esc_move_base_planner",
+                output="screen",
+                parameters=[LaunchConfiguration("planning_config_file")],
+                on_exit=Shutdown(),
+                emulate_tty=True,
+            )
+        ],
     )
 
     # ! LAUNCH DESCRIPTION DECLARATION

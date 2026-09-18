@@ -75,6 +75,13 @@ def generate_launch_description():
                 name="human_traj_predictor_node",
                 output="screen",
             )
+            # Node(
+            #     package="people_prediction",
+            #     executable="constant_velocity_prediction",
+            #     name="constant_velocity_prediction",
+            #     output="screen",
+            #     on_exit=Shutdown(),
+            # )
         ],
     )
 

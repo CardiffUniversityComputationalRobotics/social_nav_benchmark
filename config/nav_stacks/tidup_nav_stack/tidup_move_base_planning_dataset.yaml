@@ -1,0 +1,109 @@
+global_planner:
+  ros__parameters:
+    use_sim_time: true
+    world_frame: map
+    planner_name: RRTstarMod
+    planning_bounds_x: [-50.0, 50.0]
+    planning_bounds_y: [-50.0, 50.0]
+    timer_period: 0.36
+    solving_time: 0.35
+    opport_collision_check: True
+    reuse_last_best_solution: True
+    optimization_objective: SocialHeatmap
+    motion_cost_interpolation: True
+    odometry_topic: /odom_groundtruth
+    query_goal_topic: /goal_pose
+    dynamic_bounds: True
+    xy_goal_tolerance: 0.1
+    yaw_goal_tolerance: 0.75
+    visualize_tree: False
+    robot_base_radius: 0.25
+    global_time_percent: 50.0
+    grid_map_service: "/get_grid_map"
+    generate_dataset: False
+    global_solution_path_topic: /tidup_move_base_planner/global_solution_path
+    erase_map_topic: /tidup_move_base_mapper/erase_map
+
+local_planner:
+  ros__parameters:
+    use_sim_time: true
+    world_frame: map
+    local_frame: odom
+    local_planner_name: SSTModDataset
+    # local_planner_name: BatchSST
+    planning_bounds_x: [-50.0, 50.0]
+    planning_bounds_y: [-50.0, 50.0]
+    timer_period: 10.36
+    solving_time: 10.35
+    # timer_period: 0.36
+    # solving_time: 0.35
+    opport_collision_check: True
+    local_reuse_last_best_solution: True
+    motion_cost_interpolation: True
+    odometry_topic: /odom_groundtruth
+    query_goal_topic: /goal_pose
+    solution_path_topic: /tidup_move_base_planner/solution_path
+    dynamic_bounds: True
+    xy_goal_tolerance: 0.1
+    local_xy_goal_tolerance: 1.0
+    yaw_goal_tolerance: 0.75
+    visualize_tree: True
+    robot_base_radius: 0.35
+    # robot_base_radius: 0.6
+    local_optimization_objective: SocialComfort
+    local_path_range: 5.0
+    global_time_percent: 10.0
+
+    # velocities
+    # max_trans_vel: 0.5
+    # max_rot_vel: 2.5
+
+    # # accelerations
+    # max_trans_acc: 0.5
+    # max_rot_acc: 1.0
+
+    max_trans_vel: 0.5
+    max_rot_vel: 1.5
+
+    max_trans_acc: 0.5
+    max_rot_acc: 1.5
+
+    grid_map_service: "/get_grid_map"
+    local_use_social_heatmap: False
+    position_model_path: "/home/steven/trained_model/model_xy_0.0001_final.pth"
+    orientation_model_path: "/home/steven/trained_model/model_yaw_0.1_final_artifact_mse.pth"
+
+    # nn_tpbvp_model_path: "/home/steven/Documents/expansion_models/expansion_lite_gru_sgd_jit_cpu_40.pth"
+    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/expansion_full_20.ts"
+    nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/no_collision/models/expansion_no_collision_130.ts"
+    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/social_agents/models/expansion_social_agents_50.ts"
+    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/obstacles/models/expansion_obstacles_50.ts"
+    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full.pth"
+    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
+    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_50.ts"
+    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_candidates_50.ts"
+    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/new_dataset/expansion_full_1.ts"
+    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
+
+
+    use_position_cnn: True
+    use_orientation_cnn: True
+    rejection_chance: 0.5
+    orientation_chance: 1.0
+
+    generate_dataset: True
+    dataset_path: "/home/steven/Documents/tidup_model_training/expansion_datasets/expansion_dataset_obstacles"
+    dataset_type: obstacles
+    # dataset_type: no_collision
+
+    control_sampler: TPBVPDirectedControlSampler
+    # control_sampler: NNTPBVPSolver
+    # control_sampler: DirectedControlSampler
+
+    batch_sst_testing: False
+    global_solution_path_topic: /tidup_move_base_planner/global_solution_path
+    
+    save_path_animation: False
+    path_animation_output_dir: /home/steven/Documents/animations
+    path_animation_image_scale: 4
+

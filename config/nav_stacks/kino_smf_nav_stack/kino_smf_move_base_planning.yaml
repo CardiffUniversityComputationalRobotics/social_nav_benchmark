@@ -1,5 +1,6 @@
 kino_smf_move_base_planner:
   ros__parameters:
+    use_sim_time: true
     # Path planning parameters
     world_frame: map
     planner_name: RRTstarMod # RRT, RRTstar
@@ -20,11 +21,12 @@ kino_smf_move_base_planner:
     xy_goal_tolerance: 0.05
     local_xy_goal_tolerance: 1.0
     yaw_goal_tolerance: 0.75
-    visualize_tree: True
+    # visualize_tree: True
+    visualize_tree: False
     global_time_percent: 20.0
 
     # SST vel params
-    max_trans_vel: 0.35
+    max_trans_vel: 0.5
     max_rot_vel: 1.5
 
     # Collision checking

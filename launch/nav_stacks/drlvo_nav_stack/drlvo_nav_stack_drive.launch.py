@@ -76,14 +76,19 @@ def generate_launch_description():
         )
     )
 
-    global_planning_node = Node(
-        package="esc_move_base_planning",
-        executable="esc_move_base_planner",
-        name="esc_move_base_planner",
-        output="screen",
-        parameters=[LaunchConfiguration("planning_config_file")],
-        on_exit=Shutdown(),
-        emulate_tty=True,
+    global_planning_node = TimerAction(
+        period=15.0,
+        actions=[
+            Node(
+                package="esc_move_base_planning",
+                executable="esc_move_base_planner",
+                name="esc_move_base_planner",
+                output="screen",
+                parameters=[LaunchConfiguration("planning_config_file")],
+                on_exit=Shutdown(),
+                emulate_tty=True,
+            )
+        ],
     )
 
     # ! LAUNCH DESCRIPTION DECLARATION

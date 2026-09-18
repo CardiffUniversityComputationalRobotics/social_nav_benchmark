@@ -9,6 +9,7 @@ tidup_move_base_mapper:
     map_frame: "odom"
     fixed_frame: "odom"
     robot_frame: "base_footprint"
+    erase_map_topic: "/erase_map"
     offline_octomap_path: ""
     # offline_octomap_path: "/home/sasm/ros/humble/system/src/social_nav_sims/maps/bookstore_0.1.bt"
     visualize_free_space: True
@@ -42,5 +43,3 @@ tidup_move_base_mapper:
     social_heatmap_decay_factor: 0.1
 
     social_comfort_amplitude: 30.0
-
-    erase_map_topic: "/erase_map"
