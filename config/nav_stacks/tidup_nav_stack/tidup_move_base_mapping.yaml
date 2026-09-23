@@ -11,8 +11,6 @@ tidup_move_base_mapper:
     robot_frame: "base_footprint"
     erase_map_topic: "/erase_map"
     offline_octomap_path: ""
-    # offline_octomap_path: "/home/steven/ros/humble/system/src/social_nav_sims/maps/bookstore_0.1.bt"
-    # offline_octomap_path: "/home/steven/ros/humble/system/src/social_nav_sims/maps/hallway.bt"
     visualize_free_space: True
     mapping_max_range: 8.0
     odometry_topic: "/odom_groundtruth"

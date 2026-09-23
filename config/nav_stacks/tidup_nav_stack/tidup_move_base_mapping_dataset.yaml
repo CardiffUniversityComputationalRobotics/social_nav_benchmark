@@ -10,7 +10,6 @@ tidup_move_base_mapper:
     fixed_frame: "odom"
     robot_frame: "base_footprint"
     offline_octomap_path: ""
-    # offline_octomap_path: "/home/sasm/ros/humble/system/src/social_nav_sims/maps/bookstore_0.1.bt"
     visualize_free_space: True
     mapping_max_range: 0.3
     odometry_topic: "/odom_groundtruth"

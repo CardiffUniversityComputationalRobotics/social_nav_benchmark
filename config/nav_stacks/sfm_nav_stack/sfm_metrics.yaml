@@ -20,7 +20,7 @@ metrics_recorder_node:
     sim: True # whether the test is being done in simulation or real experiment
 
     #! saving files config
-    csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
+    csv_dir: "/tmp/social_nav_benchmark/results"
     approach_name: "sfm_planner"
     csv_name: "22_08_2024.csv"
 

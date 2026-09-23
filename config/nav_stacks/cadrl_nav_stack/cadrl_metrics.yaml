@@ -22,7 +22,7 @@ metrics_recorder_node:
     agent_radius: 0.25
 
     #! saving files config
-    csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
+    csv_dir: "/tmp/social_nav_benchmark/results"
     approach_name: "cadrl_planner"
     csv_name: "10_09_cadrl_bookstore.csv"
 

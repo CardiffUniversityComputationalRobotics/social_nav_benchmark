@@ -10,7 +10,6 @@ kino_smf_move_base_mapper:
     fixed_frame: "odom"
     robot_frame: "base_footprint"
     offline_octomap_path: ""
-    # offline_octomap_path: "/home/sasm/ros/noetic/system/src/social_nav_sims/maps/museum.bt"
     visualize_free_space: True
     mapping_max_range: 8.0
     odometry_topic: "/odom_groundtruth"

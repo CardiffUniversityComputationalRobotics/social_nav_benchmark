@@ -22,7 +22,7 @@ metrics_recorder_node:
     agent_radius: 0.25
 
     #! saving files config
-    csv_dir: "/home/steven/ros/humble/system/src/social_nav_benchmark/results"
+    csv_dir: "/tmp/social_nav_benchmark/results"
     approach_name: "kino_smf_planner"
     csv_name: "05_06_2026_kino_smf_small_warehouse.csv"
 
