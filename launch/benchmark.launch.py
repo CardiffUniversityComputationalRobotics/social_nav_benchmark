@@ -23,6 +23,7 @@ def generate_launch_description():
     version = LaunchConfiguration("version")
     nav_stack = LaunchConfiguration("nav_stack")
     robot = LaunchConfiguration("robot")
+    robot_entity_name = LaunchConfiguration("robot_entity_name")
     max_n_runs = LaunchConfiguration("max_n_runs")
     max_run_time = LaunchConfiguration("max_run_time")
     scenario_pose_file = LaunchConfiguration("scenario_pose_file")
@@ -62,7 +63,20 @@ def generate_launch_description():
     robot_param = DeclareLaunchArgument(
         "robot",
         default_value="stretch",
-        description="Robot name used both in simulation and benchmark resets.",
+        description=(
+            "Robot to simulate, selecting "
+            "social_nav_sims/launch/robots/<robot>.launch.py."
+        ),
+    )
+
+    robot_entity_name_param = DeclareLaunchArgument(
+        "robot_entity_name",
+        default_value=robot,
+        description=(
+            "Gazebo model name used in respawn requests. Defaults to robot, "
+            "which is correct for stretch. The turtlebot3 simulation spawns "
+            "its model as turtlebot3_waffle, so set it explicitly there."
+        ),
     )
 
     max_n_runs_param = DeclareLaunchArgument(
@@ -178,7 +192,7 @@ def generate_launch_description():
                 parameters=[
                     LaunchConfiguration("benchmark_config_file"),
                     {
-                        "robot": robot,
+                        "robot": robot_entity_name,
                         "max_n_runs": max_n_runs,
                         "max_run_time": max_run_time,
                         "scenario_pose_file": scenario_pose_file,
@@ -198,6 +212,7 @@ def generate_launch_description():
     ld.add_action(version_param)
     ld.add_action(nav_stack_param)
     ld.add_action(robot_param)
+    ld.add_action(robot_entity_name_param)
     ld.add_action(max_n_runs_param)
     ld.add_action(max_run_time_param)
     ld.add_action(scenario_pose_file_param)
