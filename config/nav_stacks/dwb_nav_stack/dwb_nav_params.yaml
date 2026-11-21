@@ -1,3 +1,9 @@
+# Jazzy: all Nav2 nodes publish/subscribe TwistStamped (the sims' /cmd_vel bridges expect it).
+# Humble's Nav2 ignores this parameter.
+/**:
+  ros__parameters:
+    enable_stamped_cmd_vel: true
+
 bt_navigator:
   ros__parameters:
     use_sim_time: False
