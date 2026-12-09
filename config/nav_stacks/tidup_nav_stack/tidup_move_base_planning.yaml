@@ -16,7 +16,7 @@ global_planner:
     dynamic_bounds: True
     xy_goal_tolerance: 0.1
     yaw_goal_tolerance: 0.75
-    visualize_tree: True
+    visualize_tree: False
     robot_base_radius: 0.3
     global_time_percent: 50.0
     grid_map_service: "/get_grid_map"
@@ -89,7 +89,8 @@ local_planner:
     nn_tpbvp_batch_size: 160
     # grow batch with tree size: clamp(weight * nodes, 5, nn_tpbvp_batch_size); needs the dynamic model
     nn_tpbvp_adaptive_batch: True
-    nn_tpbvp_adaptive_batch_weight: 0.5
+    nn_tpbvp_adaptive_batch_weight: 1.5
+    batch_sst_ordered_samples: False
 
     use_position_cnn: True
     use_orientation_cnn: True
@@ -106,9 +107,13 @@ local_planner:
     control_sampler: NNTPBVPSolver
     # control_sampler: DirectedControlSampler
 
-    batch_sst_testing: True
+    batch_sst_testing: False
     # BatchSST termination: False = run until solving_time cap, True = stop at first solution
     local_terminate_on_first_solution: True
+    # BatchSST use of the sampled batch:
+    #   False = unordered: every sample is expanded once from its selectNode source, in draw order
+    #   True  = ordered (BIT*): samples persist in an implicit RGG with the tree and edges are
+    #           expanded best-first on g + c^ + h^, so far-off samples wait until the tree is near
     # collision checking strategy for BatchSST expansions:
     #   classic      = per-step propagate + isValid, one state at a time
     #   batch_masks  = propagate all, then precomputed-mask lookups (stage 1/2)

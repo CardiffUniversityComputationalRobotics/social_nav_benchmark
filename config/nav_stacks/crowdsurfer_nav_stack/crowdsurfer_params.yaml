@@ -1,0 +1,68 @@
+crowdsurfer_node:
+  ros__parameters:
+    use_sim_time: true
+
+    #! CrowdSurfer checkout and checkpoints
+    # the ROS 2 node imports the upstream pipeline straight out of this folder
+    crowdsurfer_path: "/home/steven/CrowdSurfer/src/CrowdSurfer"
+    # left empty these default to <crowdsurfer_path>/checkpoints/*_best_64_4.bin
+    vqvae_checkpoint: ""
+    pixelcnn_checkpoint: ""
+    # optional: without it the best PRIEST trajectory is taken instead
+    scoring_network_checkpoint: ""
+
+    #! PUBLISHED TOPICS
+    cmd_vel_topic: "/cmd_vel"
+    goal_reached_topic: "/goal_reached"
+    path_topic: "/crowdsurfer/trajectory"
+
+    #! SUBSCRIBED TOPICS
+    odom_topic: "/odom_groundtruth"
+    laser_topic: "/scan"
+    social_agents_topic: "/pedsim_simulator/simulated_agents"
+    goal_topic: "/goal_pose"
+    goal_path_topic: "/esc_move_base_planner/solution_path"
+    stop_motion_topic: "/stop_motion"
+    # static obstacles the 17 cm lidar misses (desk tops, chair seats): the esc
+    # mapper's grid, cells == 100, which is also what psmm and sfm avoid.
+    # '' gives the paper's scan-only perception, which drives under desks here
+    obstacle_map_topic: "/full"
+    robot_base_frame: "base_link"
+
+    #! robot limits and goal handling
+    planning_rate: 10.0
+    max_velocity: 0.5
+    max_angular_velocity: 1.5
+    goal_tolerance: 1.0 # distance to the global goal that counts as reached
+    emergency_stop_distance: 1.2 # hold still while a pedestrian is this close
+    # how close the line to the sub-goal may pass an obstacle before the
+    # sub-goal is held back to what the robot can see: the Stretch's
+    # half-width plus a margin
+    sight_clearance: 0.2
+
+    #! CrowdSurfer pipeline
+    guidance_type: "PRIEST" # PRIEST (paper) or PROJECTION
+    num_samples: 50
+    max_dynamic_obstacles: 10
+    max_static_obstacles: 100
+    # walls and people alike are kept robot_radius + obstacle_radius away, as
+    # upstream does; it also centres the robot in 0.75 m doors, where smaller
+    # values let it clip the jamb
+    robot_radius: 0.3
+    obstacle_radius: 0.25
+    # PRIEST pins every trajectory's end desired_velocity * trajectory_time
+    # ahead, and the pure-pursuit sub-goal is placed at that same distance
+    desired_velocity: 0.5
+    obstacle_padding: 1000.0
+    trajectory_length: 50
+    trajectory_time: 5
+    max_outer_iterations: 2
+    max_inner_iterations: 13
+    tracking_weight: 1.0
+    smoothness_weight: 0.2
+
+    #! model shape, must match the checkpoints above
+    vqvae_num_embeddings: 64
+    vqvae_embedding_dim: 4
+    vqvae_hidden_channels: 96
+    observation_embedding_dim: 32

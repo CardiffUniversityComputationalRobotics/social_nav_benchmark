@@ -1,0 +1,65 @@
+tdp_planner:
+  ros__parameters:
+    use_sim_time: true
+    goal_topic: /goal_pose
+    goal_available_topic: /goal_available
+    stop_motion_topic: /stop_motion
+    erase_map_topic: /erase_map
+    odometry_topic: /odom_groundtruth
+    prediction_topic: /agents_prediction
+    trajectory_topic: /tdp/trajectory
+    path_topic: /tdp/path
+    map_topic: /full
+
+    planner_rate: 100.0
+    solving_time: 0.35
+    
+    nominal_speed: 0.5
+
+    min_trans_vel: 0.0
+    max_trans_vel: 0.5
+    min_rot_vel: -1.5
+    max_rot_vel: 1.5
+
+    min_trans_acc: -0.5
+    max_trans_acc: 0.5
+    min_rot_acc: -1.5
+    max_rot_acc: 1.5
+
+    control_time_step: 0.5
+    linear_velocity_resolution: 0.1
+    angular_velocity_resolution: 0.25
+    heading_bins: 32
+    max_trajectory_time: 60.0
+    goal_linear_velocity_tolerance: 0.1
+    goal_angular_velocity_tolerance: 0.25
+    trajectory_start_delay: 0.5
+
+    goal_tolerance: 0.15
+    yaw_goal_tolerance: 0.75
+    use_goal_orientation: false
+    robot_radius: 0.3
+    occupied_threshold: 50
+    unknown_is_blocked: false
+    planning_bounds_x: [-50.0, 50.0]
+    planning_bounds_y: [-50.0, 50.0]
+    planning_padding: 4.0
+    dynamic_bounds: true
+    opport_collision_check: true
+    max_expansions: 80000
+    trajectory_spacing: 0.25
+    time_resolution: 0.5
+    horizon_steps: 6
+    social_weight: 2.0
+    predicted_collision_is_blocked: true
+
+    cutoff_amplitude: 10.0
+    amplitude_multiplicator: 225.0
+    variance_x: 0.25
+    variance_y: 0.20
+    offset_x: 0.20
+    offset_y: 0.0
+    forbidden_radius: 0.30
+    amplitude_time_factor: 0.0
+    variance_time_factor: 0.0
+    forbidden_radius_time_factor: 0.0
