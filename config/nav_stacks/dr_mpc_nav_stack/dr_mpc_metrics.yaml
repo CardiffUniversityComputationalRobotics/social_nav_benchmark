@@ -1,0 +1,46 @@
+metrics_recorder_node:
+  ros__parameters:
+    # ! TOPICS
+    clock_topic: "/clock"
+    goal_reached_topic: "/goal_reached"
+    goal_available_topic: "/goal_available"
+    save_metrics_topic: "/save_metrics"
+    collision_counter_topic: "/collision_counter"
+    num_nodes_topic: "/esc_num_nodes" # only considered if the approach is sampling based
+    agent_states_topic: "/pedsim_simulator/simulated_agents"
+    odom_topic: "/odom_groundtruth"
+    people_collision_counter_topic: "/people_collision_counter"
+    object_collision_counter_topic: "/object_collision_counter"
+
+    # ! measuring characteristics
+    measure_rate: 10.0
+    sim: True # whether the test is being done in simulation or real experiment
+
+    # keep in step with v_max in dr_mpc_params.yaml
+    robot_max_velocity: 0.5
+    agent_max_velocity: 1.34
+    robot_radius: 0.18
+    agent_radius: 0.25
+
+    #! saving files config
+    csv_dir: "/tmp/social_nav_benchmark/results"
+    approach_name: "dr_mpc_planner"
+    csv_name: "22_09_2026_dr_mpc_office.csv"
+
+collision_counter_node:
+  ros__parameters:
+    # !TOPICS
+    odom_topic: "/odom_groundtruth"
+    agent_states_topic: "/pedsim_simulator/simulated_agents"
+    collision_counter_topic: "/collision_counter"
+    goal_available_topic: "/goal_available"
+    people_collision_counter_topic: "/people_collision_counter"
+    object_collision_counter_topic: "/object_collision_counter"
+
+    # octomap service
+    octomap_service: /octomap_full
+
+    #! robot and agents params
+    robot_radius: 0.18
+    robot_height: 1.0
+    agent_radius: 0.25

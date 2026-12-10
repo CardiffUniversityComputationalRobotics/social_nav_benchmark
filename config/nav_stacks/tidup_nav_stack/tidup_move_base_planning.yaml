@@ -16,7 +16,7 @@ global_planner:
     dynamic_bounds: True
     xy_goal_tolerance: 0.1
     yaw_goal_tolerance: 0.75
-    visualize_tree: True
+    visualize_tree: False
     robot_base_radius: 0.3
     global_time_percent: 50.0
     grid_map_service: "/get_grid_map"
@@ -67,29 +67,30 @@ local_planner:
     # the local planner runs exactly one grid map per planning cycle.
     # 0.57 ms/call vs 1.96 ms eager; metrics identical to eager (recall 0.699 vs 0.703 at
     # matched retention, circular error 0.574 rad on both).
-    xy_yaw_model_path: "/home/steven/07_08_dataset/trained/model_xy_yaw_trt_fp16.ts"
+    xy_yaw_model_path: "/path/to/07_08_dataset/trained/model_xy_yaw_trt_fp16.ts"
     # unoptimised TorchScript fallback if the TRT engine does not match the local GPU:
-    # xy_yaw_model_path: "/home/steven/07_08_dataset/trained/model_xy_yaw_final.pt"
+    # xy_yaw_model_path: "/path/to/07_08_dataset/trained/model_xy_yaw_final.pt"
 
-    # nn_tpbvp_model_path: "/home/steven/Documents/expansion_models/expansion_lite_gru_sgd_jit_cpu_40.pth"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/expansion_full_20.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/expansion_models/expansion_lite_gru_sgd_jit_cpu_40.pth"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/expansion_full_20.ts"
     # dynamic batch 1..160 — nn_tpbvp_batch_size can be anything in that range
-    nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/no_collision/models/expansion_no_collision_dynamic.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/no_collision/models/expansion_no_collision_weighted_160.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/social_agents/models/expansion_social_agents_50.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/obstacles/models/expansion_obstacles_weighted_160.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/obstacles/models/r035_k4_selector_ce075_stdtarget_b4096_s400_e200_r2_20260619/expansion_obstacles_weighted_90.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/obstacles/models/simple_r025_direct_unweighted_finetune_lr5e5_20260620/expansion_obstacles_simple_100.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full.pth"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_50.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_candidates_50.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/new_dataset/expansion_full_1.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
+    nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/no_collision/models/expansion_no_collision_dynamic.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/no_collision/models/expansion_no_collision_weighted_160.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/social_agents/models/expansion_social_agents_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/obstacles/models/expansion_obstacles_weighted_160.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/obstacles/models/r035_k4_selector_ce075_stdtarget_b4096_s400_e200_r2_20260619/expansion_obstacles_weighted_90.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/obstacles/models/simple_r025_direct_unweighted_finetune_lr5e5_20260620/expansion_obstacles_simple_100.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full.pth"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_candidates_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/new_dataset/expansion_full_1.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
     nn_tpbvp_batch_size: 160
     # grow batch with tree size: clamp(weight * nodes, 5, nn_tpbvp_batch_size); needs the dynamic model
     nn_tpbvp_adaptive_batch: True
-    nn_tpbvp_adaptive_batch_weight: 0.5
+    nn_tpbvp_adaptive_batch_weight: 1.5
+    batch_sst_ordered_samples: False
 
     use_position_cnn: True
     use_orientation_cnn: True
@@ -99,16 +100,20 @@ local_planner:
     orientation_chance: 1.0
 
     generate_dataset: False
-    dataset_path: "/home/steven/Documents/dataset_2/"
+    dataset_path: "/path/to/Documents/dataset_2/"
     dataset_type: obstacles
 
     # control_sampler: TPBVPDirectedControlSampler
     control_sampler: NNTPBVPSolver
     # control_sampler: DirectedControlSampler
 
-    batch_sst_testing: True
+    batch_sst_testing: False
     # BatchSST termination: False = run until solving_time cap, True = stop at first solution
     local_terminate_on_first_solution: True
+    # BatchSST use of the sampled batch:
+    #   False = unordered: every sample is expanded once from its selectNode source, in draw order
+    #   True  = ordered (BIT*): samples persist in an implicit RGG with the tree and edges are
+    #           expanded best-first on g + c^ + h^, so far-off samples wait until the tree is near
     # collision checking strategy for BatchSST expansions:
     #   classic      = per-step propagate + isValid, one state at a time
     #   batch_masks  = propagate all, then precomputed-mask lookups (stage 1/2)
@@ -122,5 +127,5 @@ local_planner:
 
     save_path_animation: False
     save_tree_animation: False
-    path_animation_output_dir: /home/steven/Documents/animations
+    path_animation_output_dir: /path/to/Documents/animations
     path_animation_image_scale: 6

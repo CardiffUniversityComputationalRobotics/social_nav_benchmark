@@ -1,0 +1,131 @@
+global_planner:
+  ros__parameters:
+    use_sim_time: true
+    world_frame: map
+    planner_name: RRTstarMod
+    planning_bounds_x: [-50.0, 50.0]
+    planning_bounds_y: [-50.0, 50.0]
+    timer_period: 0.36
+    solving_time: 0.35
+    opport_collision_check: True
+    reuse_last_best_solution: True
+    optimization_objective: SocialHeatmap
+    motion_cost_interpolation: True
+    odometry_topic: /odom_groundtruth
+    query_goal_topic: /goal_pose
+    dynamic_bounds: True
+    xy_goal_tolerance: 0.1
+    yaw_goal_tolerance: 0.75
+    visualize_tree: False
+    robot_base_radius: 0.3
+    global_time_percent: 50.0
+    grid_map_service: "/get_grid_map"
+    generate_dataset: False
+    global_solution_path_topic: /tidup_move_base_planner/global_solution_path
+    erase_map_topic: /tidup_move_base_mapper/erase_map
+
+local_planner:
+  ros__parameters:
+    use_sim_time: true
+    world_frame: map
+    local_frame: odom
+    local_planner_name: BatchSST
+    planning_bounds_x: [-50.0, 50.0]
+    planning_bounds_y: [-50.0, 50.0]
+    timer_period: 1.56
+    solving_time: 1.55
+    # timer_period: 0.26
+    # solving_time: 0.25
+    opport_collision_check: True
+    local_reuse_last_best_solution: True
+    motion_cost_interpolation: True
+    odometry_topic: /odom_groundtruth
+    query_goal_topic: /goal_pose
+    solution_path_topic: /tidup_move_base_planner/solution_path
+    dynamic_bounds: True
+    xy_goal_tolerance: 0.1
+    # local_xy_goal_tolerance: 0.1
+    local_xy_goal_tolerance: 0.1
+    yaw_goal_tolerance: 0.75
+    visualize_tree: False
+    robot_base_radius: 0.2
+    local_optimization_objective: SocialComfort
+    local_path_range: 4.0
+    # local_path_range: 5.0
+    global_time_percent: 10.0
+
+    max_trans_vel: 0.5
+    max_rot_vel: 1.5
+
+    max_trans_acc: 0.5
+    max_rot_acc: 1.5
+
+    grid_map_service: "/get_grid_map"
+    local_use_social_heatmap: False
+    # ONE network now produces both grids (XYYawCNN: shared trunk, position + orientation
+    # heads), replacing the two separate ResNet-50 models. TensorRT FP16, static batch 1 --
+    # the local planner runs exactly one grid map per planning cycle.
+    # 0.57 ms/call vs 1.96 ms eager; metrics identical to eager (recall 0.699 vs 0.703 at
+    # matched retention, circular error 0.574 rad on both).
+    xy_yaw_model_path: "/path/to/07_08_dataset/trained/model_xy_yaw_trt_fp16.ts"
+    # unoptimised TorchScript fallback if the TRT engine does not match the local GPU:
+    # xy_yaw_model_path: "/path/to/07_08_dataset/trained/model_xy_yaw_final.pt"
+
+    # nn_tpbvp_model_path: "/path/to/Documents/expansion_models/expansion_lite_gru_sgd_jit_cpu_40.pth"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/expansion_full_20.ts"
+    # dynamic batch 1..160 — nn_tpbvp_batch_size can be anything in that range
+    nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/no_collision/models/expansion_no_collision_dynamic.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/no_collision/models/expansion_no_collision_weighted_160.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/social_agents/models/expansion_social_agents_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/obstacles/models/expansion_obstacles_weighted_160.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/obstacles/models/r035_k4_selector_ce075_stdtarget_b4096_s400_e200_r2_20260619/expansion_obstacles_weighted_90.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/obstacles/models/simple_r025_direct_unweighted_finetune_lr5e5_20260620/expansion_obstacles_simple_100.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full.pth"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_candidates_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/new_dataset/expansion_full_1.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
+    nn_tpbvp_batch_size: 160
+    # grow batch with tree size: clamp(weight * nodes, 5, nn_tpbvp_batch_size); needs the dynamic model
+    nn_tpbvp_adaptive_batch: True
+    nn_tpbvp_adaptive_batch_weight: 1.5
+    batch_sst_ordered_samples: False
+
+    use_position_cnn: True
+    use_orientation_cnn: True
+    # use_position_cnn: False
+    # use_orientation_cnn: False
+    rejection_chance: 0.75
+    orientation_chance: 1.0
+
+    generate_dataset: False
+    dataset_path: "/path/to/Documents/dataset_2/"
+    dataset_type: obstacles
+
+    # control_sampler: TPBVPDirectedControlSampler
+    control_sampler: NNTPBVPSolver
+    # control_sampler: DirectedControlSampler
+
+    batch_sst_testing: True
+    # BatchSST termination: False = run until solving_time cap, True = stop at first solution
+    local_terminate_on_first_solution: False
+    # BatchSST use of the sampled batch:
+    #   False = unordered: every sample is expanded once from its selectNode source, in draw order
+    #   True  = ordered (BIT*): samples persist in an implicit RGG with the tree and edges are
+    #           expanded best-first on g + c^ + h^, so far-off samples wait until the tree is near
+    # collision checking strategy for BatchSST expansions:
+    #   classic      = per-step propagate + isValid, one state at a time
+    #   batch_masks  = propagate all, then precomputed-mask lookups (stage 1/2)
+    #   batch_openmp = propagate all, then isValid on all states across threads
+    #   batch_simd   = propagate all, then one-core multi-state footprint check
+    # collision_checking_strategy: classic
+    collision_checking_strategy: batch_masks
+    # collision_checking_strategy: batch_openmp
+    # collision_checking_strategy: batch_simd
+    global_solution_path_topic: /tidup_move_base_planner/global_solution_path
+
+    save_path_animation: False
+    save_tree_animation: False
+    path_animation_output_dir: /path/to/Documents/animations
+    path_animation_image_scale: 6

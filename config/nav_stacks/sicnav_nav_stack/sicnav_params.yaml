@@ -1,0 +1,77 @@
+sicnav_node:
+  ros__parameters:
+    use_sim_time: true
+
+    #! SICNav checkout and solver cache
+    # the node imports the upstream SICNav-Acados policy straight out of here
+    sicnav_path: "/path/to/safe-interactive-crowdnav"
+    # generated solvers, one directory per solver shape; the first launch of
+    # a shape compiles it (~20 s), later ones load it
+    work_dir: "~/.ros/sicnav_ros"
+
+    #! PUBLISHED TOPICS
+    cmd_vel_topic: "/cmd_vel"
+    goal_reached_topic: "/goal_reached"
+
+    #! SUBSCRIBED TOPICS
+    odom_topic: "/odom_groundtruth"
+    laser_topic: "/scan"
+    social_agents_topic: "/pedsim_simulator/simulated_agents"
+    goal_topic: "/goal_pose"
+    goal_path_topic: "/esc_move_base_planner/solution_path"
+    stop_motion_topic: "/stop_motion"
+    # static obstacles the 17 cm lidar misses (desk tops, chair seats): the esc
+    # mapper's grid, cells == 100, which is also what psmm and sfm avoid.
+    # '' leaves the lidar alone
+    obstacle_map_topic: "/full"
+
+    #! solver shape: compiled in, a new value means a new solver
+    # the nearest people SICNav models as interacting agents; 4 is the most
+    # the authors tuned their real-time solver for
+    num_humans: 4
+    # wall segments the nearest obstacle points are cut into, as the upstream
+    # scenarios' walls are (2 to 12 of them)
+    num_segments: 10
+    # SQP / QP iterations per solve. The authors' real-time caps for four
+    # people (3 / 2) never converged here, so every step fell back to the
+    # warm start, which ignores walls; 10 / 5 converged on 92% of steps in a
+    # closed-loop corridor test at a median 312 ms, which fits this
+    # benchmark's ~0.3x real time. Their offline simulation used 50 / 15
+    sqp_iterations: 10
+    qp_iterations: 5
+    # orca_casadi_kkt is SICNav; cvmm is the paper's MPC-CVMM baseline
+    human_model: "orca_casadi_kkt"
+    # true prints upstream's per-step solver report, and with it ~70 qpOASES
+    # licence notices a step from the warm start; false keeps solves silent
+    solver_output: false
+
+    #! scene
+    segment_length: 0.3
+    obstacle_range: 3.0 # obstacle points considered around the robot
+    human_range: 6.0 # people considered around the robot
+
+    #! robot limits and goal handling
+    # 0.5 m/s matches the other stacks in this benchmark and robot_max_velocity
+    # in sicnav_metrics.yaml (upstream: 0.95 / 0.9)
+    max_velocity: 0.5
+    preferred_velocity: 0.45
+    # upstream reverses at full speed, and SICNav's cost (turning weighted
+    # 50, heading 0.05) makes backing towards a goal behind it cheaper than
+    # turning; the Stretch's only 3D sensor faces forward, and in testing it
+    # reversed ~3 m into desks it could not see and got stuck
+    max_reverse_velocity: 0.0
+    robot_radius: 0.30
+    human_radius: 0.30
+    goal_tolerance: 1.0 # distance to the global goal that counts as reached
+    # the MPC steers for a point this far along the plan, held back to what
+    # the robot has a clear line to: SICNav's walls are soft constraints, so
+    # a goal behind one is a goal through one
+    lookahead: 2.0
+    sight_clearance: 0.2
+    # With the sub-goal this far off the heading (rad) the node turns in place
+    # at SICNav's own turn-rate limit until it is within spin_stop_angle, then
+    # hands back: without reversing, SICNav stood still from 90 degrees off
+    # in testing, and managed 45. The benchmark respawns the robot facing
+    # west whatever the goal
+    spin_start_angle: 1.05
+    spin_stop_angle: 0.52

@@ -1,0 +1,41 @@
+metrics_recorder_node:
+  ros__parameters:
+    clock_topic: "/clock"
+    goal_reached_topic: "/goal_reached"
+    goal_available_topic: "/goal_available"
+    save_metrics_topic: "/save_metrics"
+    collision_counter_topic: "/collision_counter"
+    num_nodes_topic: "/tdp_num_nodes"
+    agent_states_topic: "/pedsim_simulator/simulated_agents"
+    odom_topic: "/odom_groundtruth"
+    people_collision_counter_topic: "/people_collision_counter"
+    object_collision_counter_topic: "/object_collision_counter"
+
+    measure_rate: 10.0
+    sim: true
+
+    # keep in step with max_trans_vel in tdp_planner.yaml and tdp_controller.yaml
+    robot_max_velocity: 0.5
+    agent_max_velocity: 1.34
+    robot_radius: 0.17
+    agent_radius: 0.25
+
+    csv_dir: "/tmp/social_nav_benchmark/results"
+    approach_name: "tdp_planner"
+    csv_name: "10_06_2026_tdp_small_warehouse.csv"
+
+
+collision_counter_node:
+  ros__parameters:
+    odom_topic: "/odom_groundtruth"
+    agent_states_topic: "/pedsim_simulator/simulated_agents"
+    collision_counter_topic: "/collision_counter"
+    goal_available_topic: "/goal_available"
+    people_collision_counter_topic: "/people_collision_counter"
+    object_collision_counter_topic: "/object_collision_counter"
+
+    octomap_service: /octomap_full
+
+    robot_radius: 0.18
+    robot_height: 1.0
+    agent_radius: 0.25

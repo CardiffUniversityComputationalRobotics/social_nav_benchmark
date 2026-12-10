@@ -70,20 +70,20 @@ local_planner:
 
     grid_map_service: "/get_grid_map"
     local_use_social_heatmap: False
-    position_model_path: "/home/steven/trained_model/model_xy_0.0001_final.pth"
-    orientation_model_path: "/home/steven/trained_model/model_yaw_0.1_final_artifact_mse.pth"
+    position_model_path: "/path/to/trained_model/model_xy_0.0001_final.pth"
+    orientation_model_path: "/path/to/trained_model/model_yaw_0.1_final_artifact_mse.pth"
 
-    # nn_tpbvp_model_path: "/home/steven/Documents/expansion_models/expansion_lite_gru_sgd_jit_cpu_40.pth"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/expansion_full_20.ts"
-    nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/no_collision/models/expansion_no_collision_130.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/social_agents/models/expansion_social_agents_50.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/obstacles/models/expansion_obstacles_50.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full.pth"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_50.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_candidates_50.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/new_dataset/expansion_full_1.ts"
-    # nn_tpbvp_model_path: "/home/steven/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/expansion_models/expansion_lite_gru_sgd_jit_cpu_40.pth"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/expansion_full_20.ts"
+    nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/no_collision/models/expansion_no_collision_130.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/social_agents/models/expansion_social_agents_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/obstacles/models/expansion_obstacles_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full.pth"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full_10/models/expansion_full_10_candidates_50.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/new_dataset/expansion_full_1.ts"
+    # nn_tpbvp_model_path: "/path/to/Documents/tidup_model_training/expansion_trained_models/full/models/expansion_full_50.ts"
 
 
     use_position_cnn: True
@@ -92,7 +92,7 @@ local_planner:
     orientation_chance: 1.0
 
     generate_dataset: True
-    dataset_path: "/home/steven/Documents/tidup_model_training/expansion_datasets/expansion_dataset_obstacles"
+    dataset_path: "/path/to/Documents/tidup_model_training/expansion_datasets/expansion_dataset_obstacles"
     dataset_type: obstacles
     # dataset_type: no_collision
 
@@ -104,6 +104,6 @@ local_planner:
     global_solution_path_topic: /tidup_move_base_planner/global_solution_path
     
     save_path_animation: False
-    path_animation_output_dir: /home/steven/Documents/animations
+    path_animation_output_dir: /path/to/Documents/animations
     path_animation_image_scale: 4
 

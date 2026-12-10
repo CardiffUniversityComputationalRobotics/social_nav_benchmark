@@ -1,0 +1,46 @@
+dr_mpc_node:
+  ros__parameters:
+    use_sim_time: true
+
+    #! DR-MPC checkout and policy
+    # the ROS 2 node imports the upstream MPC and policy straight out of here
+    dr_mpc_path: "/path/to/DR-MPC"
+    # empty: run the path-tracking MPC alone (DR-MPC with alpha = 0).
+    # set it to a model_<step>.pt saved by scripts/online_continuous_task.py
+    # to switch the learned human avoidance on. The policy must have been
+    # trained with the same v_max, w_max, lookback, max_humans, lookahead,
+    # lookbehind and mpc_horizon as below, or the weights will not load.
+    model_checkpoint: ""
+    device: "cuda"
+
+    #! PUBLISHED TOPICS
+    cmd_vel_topic: "/cmd_vel"
+    goal_reached_topic: "/goal_reached"
+    reference_path_topic: "/dr_mpc/reference_path"
+
+    #! SUBSCRIBED TOPICS
+    odom_topic: "/odom_groundtruth"
+    social_agents_topic: "/pedsim_simulator/simulated_agents"
+    goal_topic: "/goal_pose"
+    goal_path_topic: "/esc_move_base_planner/solution_path"
+    stop_motion_topic: "/stop_motion"
+    world_frame: "map"
+
+    #! robot limits and goal handling
+    # planning_rate is also the MPC discretisation and the history sampling
+    # rate, upstream trains at 4 Hz (env.time_step 0.25)
+    planning_rate: 4.0
+    goal_tolerance: 1.0 # distance to the global goal that counts as reached
+    # upstream trains at v_max 1.0; 0.5 matches the other stacks in this
+    # benchmark and the robot_max_velocity in dr_mpc_metrics.yaml
+    v_max: 0.5
+    w_max: 1.0
+    deterministic: true # take the mode of the policy, for repeatable runs
+
+    #! observation shape, must match the policy checkpoint above
+    node_separation: 0.2 # spacing of the resampled reference path
+    mpc_horizon: 4
+    lookahead: 20 # reference path nodes ahead of the robot
+    lookbehind: 5 # reference path nodes behind the robot
+    lookback: 6 # control steps of robot and pedestrian history
+    max_humans: 6 # nearest pedestrians the attention sees
