@@ -1,14 +1,36 @@
 """Python benchmark manager node for automated navigation runs."""
 
+import os
 import random
 import yaml
 
 import rclpy
-from geometry_msgs.msg import PoseStamped, Twist
+from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
 from rclpy.node import Node
 from ros_gz_interfaces.msg import Entity
 from ros_gz_interfaces.srv import SetEntityPose
 from std_msgs.msg import Bool
+
+
+class CmdVelPublisher:
+    """publish(Twist) sends TwistStamped, except on Humble where it sends plain Twist.
+
+    Jazzy's ros_gz bridges, ros2_control and Nav2 expect stamped velocity commands.
+    """
+
+    def __init__(self, node, topic, qos):
+        self._node = node
+        self._stamped = os.environ.get("ROS_DISTRO") != "humble"
+        msg_type = TwistStamped if self._stamped else Twist
+        self._pub = node.create_publisher(msg_type, topic, qos)
+
+    def publish(self, twist):
+        if self._stamped:
+            msg = TwistStamped()
+            msg.header.stamp = self._node.get_clock().now().to_msg()
+            msg.twist = twist
+            twist = msg
+        self._pub.publish(twist)
 
 
 class Benchmark(Node):
@@ -89,7 +111,7 @@ class Benchmark(Node):
             "/goal_pose",
             10,
         )
-        self.cmd_vel_pub_ = self.create_publisher(Twist, "cmd_vel", 10)
+        self.cmd_vel_pub_ = CmdVelPublisher(self, "cmd_vel", 10)
         self.goal_available_pub_ = self.create_publisher(
             Bool,
             "/goal_available",

@@ -215,7 +215,7 @@ These run with the packages listed in [Installation](#installation) plus their o
 | `psmm` | `psmm_drive`, plus `esc_move_base_mapping` and `esc_move_base_planning` | [psmm_drive](https://github.com/CardiffUniversityComputationalRobotics/psmm_drive) (`humble-devel`) |
 | `sfm` | `sfm_diff_drive`, plus `esc_move_base_mapping` and `esc_move_base_planning` | [sfm_diff_drive](https://github.com/CardiffUniversityComputationalRobotics/sfm_diff_drive) (`humble-devel`) |
 
-The remaining directories under `launch/nav_stacks/` need code that is not part of these repositories, so they cannot be run from a fresh install:
+The remaining directories under `launch/nav_stacks/` need packages that are not yet available in the [CardiffUniversityComputationalRobotics](https://github.com/CardiffUniversityComputationalRobotics) GitHub organisation, so they cannot be run from a fresh install. They will be released later; some of these stacks, such as `tidup`, are part of research papers, which is why they are not public yet:
 
 | `nav_stack` | Missing package |
 | --- | --- |
@@ -225,6 +225,12 @@ The remaining directories under `launch/nav_stacks/` need code that is not part 
 | `drlvo` | `drl_vo` |
 | `hateb` | `hateb_local_planner`, `human_traj_predictor`, `people_prediction` |
 | `navistar` | `san_navistar_ros2` |
+| `crowdsurfer` | `crowdsurfer_ros` |
+| `dr_mpc` | `dr_mpc_ros` |
+| `sicnav` | `sicnav_ros` |
+| `tdp` | `tdp_nav`, `people_prediction` |
+
+`crowdsurfer`, `dr_mpc` and `sicnav` also import their upstream code from a checkout named in their params file (`crowdsurfer_path`, `dr_mpc_path`, `sicnav_path`), and `sicnav` needs acados v0.2.6, passed as the `acados_dir` launch argument (default `$HOME/acados`). Those params, like the model paths in the `tidup` and `kino_smf` planning configs, ship as `/path/to/...` placeholders, so set them before a run.
 
 `kino_smf` is still the default value of the `nav_stack` argument, so every benchmark command has to pass `nav_stack:=` explicitly unless those packages are in the workspace.
 
