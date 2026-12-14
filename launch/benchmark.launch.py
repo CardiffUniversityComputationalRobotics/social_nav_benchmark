@@ -1,9 +1,10 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
+
 
 def generate_launch_description():
 
@@ -11,12 +12,12 @@ def generate_launch_description():
     social_nav_sims_dir = FindPackageShare(package="social_nav_sims").find(
         "social_nav_sims"
     )
-    social_nav_metrics_dir = FindPackageShare(
-        package="social_nav_metrics"
-    ).find("social_nav_metrics")
-    social_nav_benchmark_dir = FindPackageShare(
-        package="social_nav_benchmark"
-    ).find("social_nav_benchmark")
+    social_nav_metrics_dir = FindPackageShare(package="social_nav_metrics").find(
+        "social_nav_metrics"
+    )
+    social_nav_benchmark_dir = FindPackageShare(package="social_nav_benchmark").find(
+        "social_nav_benchmark"
+    )
 
     # ! PARAMETERS
     scenario = LaunchConfiguration("scenario")
@@ -30,9 +31,11 @@ def generate_launch_description():
     metrics_config_file = LaunchConfiguration("metrics_config_file")
     respawn_service_name = LaunchConfiguration("respawn_service_name")
     respawn_delay_after_goal = LaunchConfiguration("respawn_delay_after_goal")
-    erase_map_delay_after_respawn = LaunchConfiguration(
-        "erase_map_delay_after_respawn"
-    )
+    erase_map_delay_after_respawn = LaunchConfiguration("erase_map_delay_after_respawn")
+    seed = LaunchConfiguration("seed")
+    first_run = LaunchConfiguration("first_run")
+    results_dir = LaunchConfiguration("results_dir")
+    goal_tolerance = LaunchConfiguration("goal_tolerance")
 
     scenario_param = DeclareLaunchArgument(
         "scenario",
@@ -55,9 +58,7 @@ def generate_launch_description():
     nav_stack_param = DeclareLaunchArgument(
         "nav_stack",
         default_value="kino_smf",
-        description=(
-            "Navigation stack name, for example kino_smf, smf, sfm or psmm."
-        ),
+        description=("Navigation stack name, for example kino_smf, smf, sfm or psmm."),
     )
 
     robot_param = DeclareLaunchArgument(
@@ -112,33 +113,25 @@ def generate_launch_description():
             nav_stack,
             "_metrics.yaml",
         ],
-        description=(
-            "Metrics recorder parameter file selected from the nav stack."
-        ),
+        description=("Metrics recorder parameter file selected from the nav stack."),
     )
 
     respawn_service_name_param = DeclareLaunchArgument(
         "respawn_service_name",
         default_value="/respawn_robot",
-        description=(
-            "ROS service used by the benchmark manager to respawn the robot."
-        ),
+        description=("ROS service used by the benchmark manager to respawn the robot."),
     )
 
     respawn_delay_after_goal_param = DeclareLaunchArgument(
         "respawn_delay_after_goal",
         default_value="0.5",
-        description=(
-            "Delay after the pre-respawn map erase before respawning."
-        ),
+        description=("Delay after the pre-respawn map erase before respawning."),
     )
 
     erase_map_delay_after_respawn_param = DeclareLaunchArgument(
         "erase_map_delay_after_respawn",
         default_value="0.5",
-        description=(
-            "Delay after respawning before requesting the map to be erased."
-        ),
+        description=("Delay after respawning before requesting the map to be erased."),
     )
 
     benchmark_config_file_param = DeclareLaunchArgument(
@@ -150,6 +143,36 @@ def generate_launch_description():
         description="Configuration file for the benchmark manager node.",
     )
 
+    seed_param = DeclareLaunchArgument(
+        "seed",
+        default_value="0",
+        description=(
+            "Seed of the start/goal schedule (every ordered pair once per "
+            "cycle) and of the crowd's random draws. Saved in the run log."
+        ),
+    )
+
+    first_run_param = DeclareLaunchArgument(
+        "first_run",
+        default_value="1",
+        description="Run to start from. With max_n_runs:=1 it replays one run's query.",
+    )
+
+    results_dir_param = DeclareLaunchArgument(
+        "results_dir",
+        default_value=[EnvironmentVariable("HOME"), "/social_nav_benchmark/results"],
+        description="Folder of the run log and the metrics file (created if missing).",
+    )
+
+    goal_tolerance_param = DeclareLaunchArgument(
+        "goal_tolerance",
+        default_value="0.5",
+        description=(
+            "A reported success only counts if the ground-truth position of "
+            "the robot is within this distance (m) of the goal."
+        ),
+    )
+
     # ! EXTERNAL LAUNCH FILES
     scenario_sim_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -158,6 +181,7 @@ def generate_launch_description():
         launch_arguments={
             "robot": robot,
             "version": version,
+            "seed": seed,  # reaches the crowd simulator (pedsim simulator_launch.py)
         }.items(),
     )
 
@@ -165,7 +189,11 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             [social_nav_metrics_dir, "/launch/", "metrics_recorder.launch.py"]
         ),
-        launch_arguments={"metrics_config_file": metrics_config_file}.items(),
+        launch_arguments={
+            "metrics_config_file": metrics_config_file,
+            "csv_dir": results_dir,
+            "csv_name": [nav_stack, "_", version, "_seed", seed, "_metrics.csv"],
+        }.items(),
     )
 
     nav_stack_drive_launch = IncludeLaunchDescription(
@@ -199,6 +227,21 @@ def generate_launch_description():
                         "respawn_service_name": respawn_service_name,
                         "respawn_delay_after_goal": respawn_delay_after_goal,
                         "erase_map_delay_after_respawn": erase_map_delay_after_respawn,
+                        "seed": seed,
+                        "first_run": first_run,
+                        "approach": nav_stack,
+                        "scenario": version,
+                        "goal_tolerance": goal_tolerance,
+                        "run_log_file": [
+                            results_dir,
+                            "/",
+                            nav_stack,
+                            "_",
+                            version,
+                            "_seed",
+                            seed,
+                            "_runs.csv",
+                        ],
                     },
                 ],
             )
@@ -221,6 +264,10 @@ def generate_launch_description():
     ld.add_action(respawn_delay_after_goal_param)
     ld.add_action(erase_map_delay_after_respawn_param)
     ld.add_action(benchmark_config_file_param)
+    ld.add_action(seed_param)
+    ld.add_action(first_run_param)
+    ld.add_action(results_dir_param)
+    ld.add_action(goal_tolerance_param)
 
     # ! LAUNCH FILES
     ld.add_action(scenario_sim_launch)

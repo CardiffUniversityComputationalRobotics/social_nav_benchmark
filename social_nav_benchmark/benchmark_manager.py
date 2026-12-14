@@ -1,15 +1,48 @@
 """Python benchmark manager node for automated navigation runs."""
 
+import csv
+import itertools
+import math
 import os
 import random
-import yaml
+import time
 
-import rclpy
 from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
+from nav_msgs.msg import Odometry
+import rclpy
 from rclpy.node import Node
 from ros_gz_interfaces.msg import Entity
 from ros_gz_interfaces.srv import SetEntityPose
 from std_msgs.msg import Bool
+import yaml
+
+# Conditions and checked outcome of every run, one row per run in the run log
+RUN_LOG_FIELDS = [
+    "run_id",
+    "seed",
+    "approach",
+    "scenario",
+    "start_index",
+    "goal_index",
+    "start_x",
+    "start_y",
+    "goal_x",
+    "goal_y",
+    "reported_success",
+    "outcome",
+    "final_distance_to_goal",
+    "erase_map_subscribers",
+    "sim_duration",
+    "wall_duration",
+    "wall_reset_overhead",
+]
+
+
+def make_schedule(n_positions, seed):
+    """Return every ordered (start, goal) pair once, in a seeded order."""
+    pairs = list(itertools.permutations(range(n_positions), 2))
+    random.Random(seed).shuffle(pairs)
+    return pairs
 
 
 class CmdVelPublisher:
@@ -44,9 +77,7 @@ class Benchmark(Node):
             self.declare_parameter("max_run_time", 600.0).value
         )
         self.max_n_runs_ = int(self.declare_parameter("max_n_runs", 150).value)
-        self.robot_ = str(
-            self.declare_parameter("robot", "stretch").value
-        )
+        self.robot_ = str(self.declare_parameter("robot", "stretch").value)
         self.scenario_pose_file_ = str(
             self.declare_parameter("scenario_pose_file", "").value
         )
@@ -86,7 +117,26 @@ class Benchmark(Node):
         self.respawn_request_timeout_ = float(
             self.declare_parameter("respawn_request_timeout", 2.0).value
         )
+        # Same queries for every approach: the seed fixes the order of the
+        # start/goal pairs and is also passed to the crowd simulator
+        self.seed_ = int(self.declare_parameter("seed", 0).value)
+        # first_run:=k max_n_runs:=1 runs the query of run k again
+        self.first_run_ = int(self.declare_parameter("first_run", 1).value)
+        self.run_log_file_ = os.path.expanduser(
+            str(self.declare_parameter("run_log_file", "").value)
+        )
+        self.approach_ = str(self.declare_parameter("approach", "").value)
+        self.scenario_ = str(self.declare_parameter("scenario", "").value)
+        # Success check independent of the approach: a reported success only
+        # counts if the ground-truth position of the robot is near the goal
+        self.goal_tolerance_ = float(
+            self.declare_parameter("goal_tolerance", 0.5).value
+        )
+        self.odom_topic_ = str(
+            self.declare_parameter("odom_topic", "/odom_groundtruth").value
+        )
         self.positions_ = self._load_scenario_positions()
+        self.schedule_ = make_schedule(len(self.positions_), self.seed_)
 
         self.goal_has_reached_ = False
         self.goal_sent_ = False
@@ -105,6 +155,14 @@ class Benchmark(Node):
         self.current_start_y_ = 0.0
         self.current_goal_x_ = 0.0
         self.current_goal_y_ = 0.0
+        self.start_index_ = 0
+        self.goal_index_ = 0
+        self.robot_xy_ = None
+        self.outcomes_ = {"success": 0, "false_report": 0, "timeout": 0}
+        self.warned_no_eraser_ = False
+        self.finished_ = False
+        self.wall_goal_time_ = time.monotonic()
+        self.wall_last_finish_ = None
 
         self.pose_goal_pub_ = self.create_publisher(
             PoseStamped,
@@ -144,11 +202,19 @@ class Benchmark(Node):
             self.goal_reached_callback,
             10,
         )
+        self.odom_sub_ = self.create_subscription(
+            Odometry,
+            self.odom_topic_,
+            self.odom_callback,
+            10,
+        )
 
         self.timer_ = self.create_timer(0.1, self.timer_callback)
 
     def timer_callback(self):
         """Advance the benchmark state machine."""
+        if self.finished_:
+            return
         current_time = self.get_clock().now().nanoseconds / 1e9
 
         if self.reset_pending_:
@@ -186,9 +252,7 @@ class Benchmark(Node):
             if self._send_respawn_request(current_time):
                 self.waiting_for_respawn_service_ = False
             else:
-                self.next_reset_attempt_time_ = (
-                    current_time + self.reset_retry_period_
-                )
+                self.next_reset_attempt_time_ = current_time + self.reset_retry_period_
                 if not self.waiting_for_respawn_service_:
                     self.waiting_for_respawn_service_ = True
                     self.get_logger().info(
@@ -227,6 +291,15 @@ class Benchmark(Node):
 
     def publish_erase_map(self):
         """Publish a request for the mapper to erase its current map."""
+        if (
+            self.erase_map_pub_.get_subscription_count() == 0
+            and not self.warned_no_eraser_
+        ):
+            self.get_logger().warning(
+                f"No subscriber on {self.erase_map_topic_}: the approach keeps its map "
+                "between runs (the map erase is optional)"
+            )
+            self.warned_no_eraser_ = True
         erase_map_msg = Bool()
         erase_map_msg.data = True
         self.erase_map_pub_.publish(erase_map_msg)
@@ -237,25 +310,23 @@ class Benchmark(Node):
         self.pose_goal_msg_.header.stamp = self.get_clock().now().to_msg()
         self.pose_goal_pub_.publish(self.pose_goal_msg_)
         self.publish_goal_available(True)
+        self.wall_goal_time_ = time.monotonic()
         self.get_logger().info(
-            "Published goal pose "
-            f"({self.current_goal_x_:.2f}, {self.current_goal_y_:.2f})"
+            f"Run {self.n_run_ + self.first_run_}: published goal "
+            f"{self.goal_index_} ({self.current_goal_x_:.2f}, "
+            f"{self.current_goal_y_:.2f}) from start {self.start_index_} "
+            f"(seed {self.seed_})"
         )
 
     def _prepare_next_run(self):
-        """Choose a new start/goal pair and prepare the next run."""
-        start_index = random.randrange(len(self.positions_))
-        goal_index = start_index
-
-        while goal_index == start_index:
-            goal_index = random.randrange(len(self.positions_))
-
+        """Take the next start/goal pair of the balanced, seeded schedule."""
+        self.start_index_, self.goal_index_ = self.schedule_[
+            (self.n_run_ + self.first_run_ - 1) % len(self.schedule_)
+        ]
         self.current_start_x_, self.current_start_y_ = self.positions_[
-            start_index
+            self.start_index_
         ]
-        self.current_goal_x_, self.current_goal_y_ = self.positions_[
-            goal_index
-        ]
+        self.current_goal_x_, self.current_goal_y_ = self.positions_[self.goal_index_]
         self.pose_goal_msg_.header.frame_id = "map"
         self.pose_goal_msg_.pose.position.x = self.current_goal_x_
         self.pose_goal_msg_.pose.position.y = self.current_goal_y_
@@ -305,9 +376,7 @@ class Benchmark(Node):
                     f"{self.respawn_service_name_}."
                 )
                 self.respawn_future_ = None
-                self.next_reset_attempt_time_ = (
-                    current_time + self.reset_retry_period_
-                )
+                self.next_reset_attempt_time_ = current_time + self.reset_retry_period_
             return False
 
         try:
@@ -317,9 +386,7 @@ class Benchmark(Node):
                 f"Respawn service request for {self.robot_} failed: {exc}"
             )
             self.respawn_future_ = None
-            self.next_reset_attempt_time_ = (
-                current_time + self.reset_retry_period_
-            )
+            self.next_reset_attempt_time_ = current_time + self.reset_retry_period_
             return False
 
         self.respawn_future_ = None
@@ -328,9 +395,7 @@ class Benchmark(Node):
                 f"Respawn service {self.respawn_service_name_} rejected "
                 f"the request for {self.robot_}."
             )
-            self.next_reset_attempt_time_ = (
-                current_time + self.reset_retry_period_
-            )
+            self.next_reset_attempt_time_ = current_time + self.reset_retry_period_
             return False
 
         return True
@@ -359,8 +424,21 @@ class Benchmark(Node):
 
         self.goal_has_reached_ = True
 
+    def odom_callback(self, msg):
+        """Keep the latest ground-truth position of the robot."""
+        self.robot_xy_ = (msg.pose.pose.position.x, msg.pose.pose.position.y)
+
+    def _distance_to_goal(self):
+        """Return the ground-truth distance to the goal, or NaN if unknown."""
+        if self.robot_xy_ is None:
+            return float("nan")
+        return math.hypot(
+            self.robot_xy_[0] - self.current_goal_x_,
+            self.robot_xy_[1] - self.current_goal_y_,
+        )
+
     def finish_run(self, current_time):
-        """Save metrics for the finished run and advance the benchmark."""
+        """Save metrics, log the checked outcome and advance the benchmark."""
         self.publish_goal_available(False)
         self.publish_stop_motion(True)
         self.get_logger().warning("Resetting the navigation system")
@@ -369,23 +447,82 @@ class Benchmark(Node):
         save_metrics_msg.data = True
         self.save_metrics_pub_.publish(save_metrics_msg)
 
+        distance = self._distance_to_goal()
+        if self.robot_xy_ is None:
+            self.get_logger().warning(
+                f"No ground truth on {self.odom_topic_}: success cannot be checked"
+            )
+        if self.goal_has_reached_ and distance <= self.goal_tolerance_:
+            outcome = "success"
+        elif self.goal_has_reached_:
+            outcome = "false_report"
+        else:
+            outcome = "timeout"
+        self.outcomes_[outcome] += 1
+        self.get_logger().info(
+            f"Run {self.n_run_ + self.first_run_}: {outcome}, robot "
+            f"{distance:.2f} m from the goal"
+        )
+        self._log_run(distance, outcome, current_time)
+
         self.n_run_ += 1
         if self.n_run_ >= self.max_n_runs_:
+            self.finished_ = True
             self._log_benchmark_finished()
-            rclpy.shutdown()
+            # Give the recorder time to save the last row before everything stops
+            self.create_timer(2.0, rclpy.shutdown)
             return
 
         self.publish_erase_map()
         self.reset_pending_ = True
         self.map_erase_pending_ = False
-        self.next_reset_attempt_time_ = (
-            current_time + self.respawn_delay_after_goal_
-        )
+        self.next_reset_attempt_time_ = current_time + self.respawn_delay_after_goal_
         self.get_logger().info(
             "Erase-map request sent before relocation. Waiting "
             f"{self.respawn_delay_after_goal_:.1f} seconds before "
             "relocating the robot."
         )
+
+    def _log_run(self, distance, outcome, current_time):
+        """Append the conditions and outcome of the finished run to the run log."""
+        now = time.monotonic()
+        # Wall time from the end of the previous run to this goal, empty for the first run
+        reset_overhead = (
+            ""
+            if self.wall_last_finish_ is None
+            else round(self.wall_goal_time_ - self.wall_last_finish_, 3)
+        )
+        self.wall_last_finish_ = now
+        if not self.run_log_file_:
+            return
+        row = {
+            "run_id": self.n_run_ + self.first_run_,
+            "seed": self.seed_,
+            "approach": self.approach_,
+            "scenario": self.scenario_,
+            "start_index": self.start_index_,
+            "goal_index": self.goal_index_,
+            "start_x": self.current_start_x_,
+            "start_y": self.current_start_y_,
+            "goal_x": self.current_goal_x_,
+            "goal_y": self.current_goal_y_,
+            "reported_success": int(self.goal_has_reached_),
+            "outcome": outcome,
+            "final_distance_to_goal": round(distance, 3),
+            "erase_map_subscribers": self.erase_map_pub_.get_subscription_count(),
+            "sim_duration": round(current_time - self.timer_start_, 3),
+            "wall_duration": round(now - self.wall_goal_time_, 3),
+            "wall_reset_overhead": reset_overhead,
+        }
+        directory = os.path.dirname(self.run_log_file_)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        new_file = not os.path.exists(self.run_log_file_)
+        with open(self.run_log_file_, "a", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=RUN_LOG_FIELDS)
+            if new_file:
+                writer.writeheader()
+            writer.writerow(row)
 
     def _load_scenario_positions(self):
         """Load benchmark poses from the selected scenario YAML file."""
@@ -397,9 +534,7 @@ class Benchmark(Node):
 
         positions = scenario_data.get("positions", [])
         if len(positions) < 2:
-            raise ValueError(
-                "Scenario pose file must define at least two positions."
-            )
+            raise ValueError("Scenario pose file must define at least two positions.")
 
         parsed_positions = []
         for index, position in enumerate(positions):
@@ -411,21 +546,19 @@ class Benchmark(Node):
             parsed_positions.append((float(position[0]), float(position[1])))
 
         self.get_logger().info(
-            f"Loaded {len(parsed_positions)} poses from "
-            f"{self.scenario_pose_file_}"
+            f"Loaded {len(parsed_positions)} poses from " f"{self.scenario_pose_file_}"
         )
         return parsed_positions
 
     def _log_benchmark_finished(self):
-        """Print benchmark completion banner."""
-        self.get_logger().warning("------------------------------------------")
-        self.get_logger().warning("--------Benchmark has finished------------")
-        self.get_logger().warning("------------------------------------------")
-        self.get_logger().warning(" ")
-        self.get_logger().warning("All tests have successfully been completed")
-        self.get_logger().warning(" ")
-        self.get_logger().warning("------------------------------------------")
-        self.get_logger().warning("------------------------------------------")
+        """Print how many runs succeeded, were falsely reported or timed out."""
+        o = self.outcomes_
+        self.get_logger().warning(
+            f"Benchmark finished after {self.n_run_} runs. Successes: "
+            f"{o['success']}, false reports (goal reported but robot more than "
+            f"{self.goal_tolerance_} m away): {o['false_report']}, timeouts: "
+            f"{o['timeout']}. Run log: {self.run_log_file_ or 'disabled'}"
+        )
 
 
 def main(args=None):
