@@ -19,9 +19,9 @@ metrics_recorder_node:
     agent_radius: 0.25
 
     #! saving files config
-    csv_dir: "/tmp/social_nav_benchmark/results"
+    csv_dir: "~/social_nav_benchmark/results"
     approach_name: "esc_planner"
-    csv_name: "initial_test.csv"
+    csv_name: "esc_metrics.csv"
 
 collision_counter_node:
   ros__parameters:

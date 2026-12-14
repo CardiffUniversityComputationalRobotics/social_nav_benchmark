@@ -13,3 +13,6 @@ benchmark_manager_node:
     erase_map_delay_after_respawn: 0.5
     respawn_service_name: "/respawn_robot"
     respawn_request_timeout: 10.0
+    seed: 0
+    goal_tolerance: 0.5
+    odom_topic: "/odom_groundtruth"
